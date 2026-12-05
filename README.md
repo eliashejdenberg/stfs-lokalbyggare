@@ -2,6 +2,9 @@
 
 Ett verktyg för att planera tävlings- och träningslokaler. Allt finns i en enda fil: `stfs-lokalbyggare.html`. Filen hette tidigare `tavlingsplanerare.html`. Sparade planer går att öppna som förut.
 
+## Öppna på webben
+När GitHub Pages är påslaget öppnas verktyget direkt på https://eliashejdenberg.github.io/stfs-lokalbyggare/. Där finns alltid den senaste versionen. Planerna sparas som filer på din egen dator, inte på webben.
+
 ## Kom igång
 1. Öppna `stfs-lokalbyggare.html` i Chrome eller Edge. Inget behöver installeras.
 2. En exempelplan visas första gången. Välj **Arkiv → Ny tom fil** för att börja om från början.
