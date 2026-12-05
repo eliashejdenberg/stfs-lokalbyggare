@@ -31,3 +31,13 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 ## 6. Vägghängda chinsräcken
 - En ny symbol för chinsräcke som monteras på en vägg.
 - Räcket fäster mot närmaste vägg när det placeras och visas i ritningen, i 3D och i packlistan.
+
+## 7. Rumsgränser utan väggar
+- Ett rum ska kunna delas upp i flera rum med gränser som inte är väggar, till exempel uppvärmning och träningsyta i samma hall.
+- Gränsen ritas som en streckad linje och har ingen vägg i 3D.
+- Varje del får eget namn, egen yta och egen rumstyp.
+
+## 8. Dela in ett rum i mindre rum
+- Ytterväggarna ritas som ett rum. Sedan delas det in i mindre rum genom att rita väggar inuti.
+- Det yttre rummet räknar bara den fria yta som blir kvar. Ytan för de inre rummen och väggarna dras av.
+- Ytan i m² stämmer då för varje rum utan att något räknas två gånger.
