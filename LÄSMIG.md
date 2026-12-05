@@ -1,0 +1,145 @@
+# STFs lokalbyggare
+
+Ett verktyg för att planera tävlings- och träningslokaler. Allt finns i en enda fil: `stfs-lokalbyggare.html`. Filen hette tidigare `tavlingsplanerare.html`. Sparade planer går att öppna som förut.
+
+## Kom igång
+1. Öppna `stfs-lokalbyggare.html` i Chrome eller Edge. Inget behöver installeras.
+2. En exempelplan visas första gången. Välj **Arkiv → Ny tom fil** för att börja om från början.
+3. Spara med **Ctrl+S**. Planen sparas som en `.tavlingsplan.json`-fil.
+
+## Arbetsgång
+1. **Bakgrundsritning (valfritt):** Välj Arkiv → Importera bakgrundsritning (PNG, JPG eller PDF). Klicka sedan på två punkter med känt avstånd och skriv in det verkliga måttet i cm.
+2. **Rum:** Använd verktyget *Rum*. Klicka hörn eller skriv längd och sväng i panelen till höger. Du kan också skriva en längd med tangentbordet och trycka Enter. *Rektangel* ritar ett rum genom att dra.
+3. **Dörrar:** Använd verktyget *Dörr* och klicka på en vägg. I panelen anger du om dörren är låsbar, om den är nödutgång och vem som har nyckeln.
+4. **Utrustning och roller:** Dra symboler från biblioteket till vänster, eller klicka på en symbol och sedan i ritningen.
+   - Innan du klickar kan du rotera symbolen genom att hålla in **höger musknapp och dra** (15° åt gången, Alt = fritt). **R** vrider 15°.
+   - När symbolen är placerad blir pekaren fri igen. Håll in **Shift** när du klickar om du vill placera flera likadana.
+5. **Ytor, flöden och ackrediteringszoner:** Rita dem med respektive verktyg. Flödestyper ändrar och lägger du till under fliken *Lager*.
+6. **Kameror och skärmar:** Dra konens spets för att ändra riktning och räckvidd, och kanterna för att ändra vinkeln. Brännvidd, sensor och skärmstorlek ställer du in i panelen.
+7. **Kontroll:** Flikarna *Checklista* och *Packlista* uppdateras automatiskt. Varningar om säkerhetszoner (50 cm) visas längst ner i statusfältet.
+8. **Export:** Klicka på Exportera. Där väljer du A4 eller A3, skala och lager, och om lagren ska ligga tillsammans, ett per sida eller i sparade kombinationer. Du kan exportera som PDF, PNG eller SVG.
+   För exakt skala i PDF: välj *Spara som PDF*, sätt marginaler till *Inga* och skala till *100 %*.
+
+## Fler verktyg
+- **Bygga till rum:** väggverktyget snäpper fast mot befintliga väggar. Börja och sluta på en befintlig vägg och tryck Enter. Det nya rummet följer då de befintliga väggarna, även runt hörn och via flera rum.
+- **Uppbyggnadsplanen** visar mått från varje objekt i steget till närmaste vägg eller objekt, både i ritningen och i utskriften.
+- **Export:** *Kollin att beställa (sida)* finns under Innehåll. När varje lager eller kombination får en egen sida kan du välja *Sista sidan: alla lager tillsammans*.
+- **Tävlingsflakets säkerhetszon** (1 m) visas som streckad ram, precis som för uppvärmningsplattformarna.
+- **Ordning (vad som ligger överst):**
+  - Podier, mattor och plattformar (även podielängder) ritas alltid under det som står på dem. Ställ, stänger, stolar med mera syns alltså även om plattformen placeras efteråt. I 3D står sakerna på plattformen.
+  - Du ändrar ordningen med högerklick eller i egenskaperna: *Lägg överst* (Ctrl+Shift+↑), *Flytta upp ett steg* (Ctrl+↑), *Flytta ned ett steg* (Ctrl+↓) och *Lägg underst* (Ctrl+Shift+↓). Det fungerar även mellan olika lager.
+- **Zoom:** mushjulet zoomar mjukt i små steg (cirka 8 % per hack). Knapparna + och − och tangenterna + och − zoomar 15 % åt gången.
+- **Panorera:** håll in högerknappen och dra. Ett vanligt högerklick öppnar snabbmenyn. Mittenknappen, mellanslag + dra och verktyget Panorera (H) fungerar också.
+- **Högerklick** öppnar en snabbmeny med bland annat rotera, gruppera, lås, uppbyggnadssteg och etikett med pil.
+- **Hjälplinjer** (rosa streckade linjer) visas när det du drar linjerar med ett annat objekt eller hörn. Håll in Alt för att stänga av dem.
+- **Rotera flera objekt:** markera dem och dra i den lila ringen, tryck R, eller använd knapparna under Egenskaper. Hela markeringen roterar runt sin mitt.
+- **Pil-etikett (L):** klicka först på det som ska pekas ut och sedan där texten ska stå. Pilen följer med när objektet flyttas.
+- **Objekt:** fliken listar allt i planen och går att söka i (namn, typ, tagg, ansvarig).
+- **Uppbyggnad:** fliken har steg med tid, ansvarig och innehåll. Välj ett steg för att se hur hallen ser ut när det är klart. Planen kan skrivas ut som en sida per steg plus en lista att bocka av.
+- **Kontroller:** fliken kontrollerar sikt från domare, jury och kameror till plattformen, domarnas avstånd, att klockan syns och publikens sikt (C-värde och storbildsskärm).
+  - Höjder ställer du in per objekt. Läktarens stigning ställer du in på stolsblocken.
+  - Gränserna är exempelvärden. Ställ in dem efter gällande regelverk.
+- **3D:** knappen i toppfältet öppnar en 3D-vy. Där kan du se ut från en kameras, en domares eller en publikplats position. Första gången behövs internet, eftersom three.js hämtas från cdnjs.
+- **Jämför:** knappen i toppfältet visar skillnaden mellan två planer, till exempel lördag/söndag eller din plan och en kollegas importerade plan.
+  - Grönt = nytt, rött = borttaget, orange = flyttat, blått = ändrade egenskaper.
+
+## STF:s tävlingsbestämmelser (kap. 3)
+Fliken **Kontroller** innehåller STF:s regler för tävlingsområdet. **ska** är krav (✕) och **bör** är rekommendation (!). Måtten ändrar du under *Ändra*, och *Återställ STF-reglerna* tar tillbaka standardvärdena.
+- **Tävlingsflak och uppvärmning (§3.4.1):** flaket är 4 × 4 m och uppvärmningsplatserna 3 m breda och 2,5–3 m långa.
+- **Fri yta (§3.1.1.2):** minst 1 m fritt från föremål runt flaket.
+- **Podie (§3.1.1.3):** minst 7 × 7 m (rekommenderat 10 × 10), högst 1 m högt och med trappa.
+- **Bommar (§3.1.1.3):** den främre minst 2,5 m från flaket och den bakre minst 2 m. Bommarna är 5 m långa och högst 20 × 20 cm.
+- **Domare (§3.1.1.9):** 4 m från flakets främre kant, på samma linje och 3–4 m från varandra.
+- **Jury (§3.1.1.8):** högst 10 m från flakets mitt, mellan huvuddomaren och sidodomaren på den sida där lyftaren går upp.
+- **Sekretariat (§3.1.1.10):** samma sida som lyftaren går upp, alltså samma sida som trappan.
+- **Klovare (§3.1.1.6, §3.1.1.11):** stolar vid flaket, och inga klovare på podiet under lyftet.
+- **Magnesia (§3.1.1.4):** nära flaket.
+- **Tävlingsklockan (§3.4.5.4):** syns i uppvärmningen, för publiken eller sekretariatet, och från flaket.
+- **Skärmar vid SM (§3.5.10):** försöksskärm vid tävlingsområdet, resultatskärm i uppvärmningen och resultatskärm för publiken.
+- **Högtalare (§3.5.4):** högtalare i uppvärmningen.
+
+**Lyftarens sida**, som juryn och sekretariatet kontrolleras mot, avgörs i den här ordningen:
+1. Symbolen *Lyftarens ingång* (under Plattformar).
+2. Flödespilen för atleter som slutar vid flaket.
+3. Trappan.
+
+Under Kontroller kan du låsa vilken av metoderna som ska användas.
+
+**Domarkontroller** (under Teknik) placeras en vid varje domare och en vid juryn. För varje kontroll väljer du lösning: surfplatta, mobil, Raspberry Pi, färdig kontroll eller övrigt. Reglerna kontrollerar att varje domare har en kontroll inom 1,5 m och att juryn har en kontrollpanel (§3.4.4.2).
+
+**Storlek:** podie, plattformar, bord, bänkar, avskärmningar, fotoväggar, bommar, trappor, TV-skärmar och stolsblock ändrar du genom att dra i handtagen på kanter och hörn. Motsatt sida står kvar.
+- *Alt* ändrar storleken lika mycket åt båda håll.
+- *Shift* behåller proportionerna.
+
+Podiet har snabbval för storlek och knappen *Placera bommarna enligt §3.1.1.3*.
+
+Vad varje skärm visar ställer du in i TV-skärmens egenskaper: *Visar* och *Visar tävlingsklockan*. Checklistan innehåller också sjukvård (första hjälpen, hjärtstartare, HLR) och material (desinfektion, städmaterial, domarsystem, viktändringskort med mera).
+
+## Kollin att beställa
+- **Kopiera beställning** ger bara kollinumren, till exempel "1, 2, 3, 4, 8". **Med detaljer** ger mått, vikter och yta.
+- **Lokalen har:** fäll ut ett kolli och bocka i det lokalen redan har (till exempel skivstänger), eller klicka *Lokalen har allt i kollit*. Kollin som då inte behövs skickas inte.
+Under **Packlista → Kollin att beställa** jämförs planen mot STF:s packlista med fasta kollin.
+- **Kollin som behövs:** de kollin som täcker behovet i planen, med total vikt, volym och **golvyta för att förvara emballaget** under tävlingen (plus valfri gångmarginal).
+- **Kopiera beställning / Kopiera ej använt:** listan kopieras till urklipp. Där står beställningen, eventuell brist, det som ordnas utöver kollina, kollin som inte behövs och överskott i kollin som skickas.
+- **Utrustning i planen utanför packlistan:** markera *Lokalen har* eller *Ordnas* per typ, till exempel stolar och bord.
+- **Redigera kollilista:** ändra kollin, innehåll, mått och vikter direkt i programmet. Du kan också importera en ny Excel- eller CSV-fil i samma format som packlistan, eller exportera listan.
+  - *Alltid med* och *Aldrig med* styr enskilda kollin.
+- **Behov & koppling:** bestäm hur behovet av varje artikel räknas fram ur planen, till exempel antal objekt, viktskivor, yta, omkrets, längd, fast antal eller manuellt.
+  - *Extra* läggs alltid till.
+  - *Lokalen har* dras av.
+
+Nya symboler som hör till packlistan finns under **Dekor & marknadsföring**: backdrop (blå/mörk), rollup, beachflagga, draperi och eventmatta (blå/navy). Podiet har ett val för scenkanter.
+
+## Numrerade uppvärmningsplattformar
+- Nya uppvärmningsplattformar numreras automatiskt U1, U2, U3 … med första lediga nummer. Det gäller också när du placerar mallen *Uppvärmningsstation* eller kopierar en plattform.
+- Numret syns stort på plattformen i ritningen, i utskriften och i 3D.
+- Numret ändrar du under *Nummer* i egenskaperna.
+- **Numrera om alla** (i plattformens egenskaper) numrerar alla uppvärmningsplattformar efter var de står: rad för rad uppifrån och ned, och vänster till höger i varje rad.
+
+## Träningshall
+Symbolerna finns under **Träningshall** i biblioteket.
+- **Podielängd:** en flexibel yta som startar på 2 × 3 m. Dra i kanter och hörn för att göra den längre eller bredare.
+  - Varje stång behöver 1,5 × 3 m. Stängerna placeras automatiskt så att så många som möjligt får plats. Programmet provar stångplatserna på längden, på tvären och en blandning av båda.
+  - Varje stångplats har en träskiva i mitten, precis som de fristående plattformarna.
+  - Antalet lyftare och den yta som blir över (grå) står på podiet.
+  - I egenskaperna ser du hur mycket längre eller bredare ytan måste vara för att rymma en stång till.
+- **Utrustning:** squatrack, powerrack, styrkelyft-comborack (bänk mellan ställningarna), rigg (dra ut), fristående bänk, maskin (eget namn och mått), GHD, kettlebells och hantlar (dra ut), pinnar.
+- **Soffa:** dra ut för fler platser (60 cm per plats).
+- Allt räknas i packlistan under *Träningshall*, även antalet lyftplatser och sittplatser.
+- Skivstängerna i ställ, rack och podielängder har samma 3D-modell som den vanliga skivstången.
+- Mallen **Uppvärmningsstation** har viktställ och magnesium på varsin sida om plattformen och två stolar bakom den.
+
+## OWLCMS och nätverk
+Fliken **OWLCMS** utgår från OWLCMS upplägg (Equipment Setup) och visar vad som finns och vad som saknas: router, sekreterarens dator (kör servern, kabel), speakerns dator (kabel), tidtagarens och marshalens dator (wifi), skrivare, klocka/beslutsskärm mot lyftaren, domarkontroller, ner-signal, resultattavla, försökstavla, resultatskärm i uppvärmningen och en Mini PC per skärm.
+- **Placera det som saknas** lägger ut det som fattas vid sekretariatet och en Mini PC vid varje skärm. Flytta sedan sakerna dit de ska.
+- **Kopplingar räknas fram automatiskt:**
+  - Skärmar kopplas till närmaste Mini PC.
+  - Domarkontroller kopplas till närmaste dator (gärna en *Domar-PC* vid domarna).
+  - Ner-signalen kopplas till datorn vid beslutsskärmen.
+  - Datorer kopplas till routern med kabel eller wifi.
+- **Kabeltyp efter längd:**
+  - Video: USB-C/HDMI upp till 2 m, HDMI upp till 5 m, aktiv HDMI upp till 15 m, fiber-HDMI upp till 50 m.
+  - USB: vanlig upp till 3 m, aktiv förlängning upp till 20 m, därefter trådlöst.
+  - Nätverk: Cat6 upp till 90 m.
+  - Varningar visas när en sträcka blir för lång.
+- **Lagret *OWLCMS & nätverk*** ritar kablarna i färg med typ och längd: blå nätverk, orange HDMI, lila USB, grön ljud och grå streckad wifi.
+- **Export → OWLCMS-ritning:** en ritning med kopplingarna, en lista över kopplingar och kablar att ta med, och en IP- och skärmplan. IP-planen föreslår vilken skärm i OWLCMS varje Mini PC ska visa (Scoreboard, Attempt Board, Athlete-facing Decision/Timer med flera).
+- På TV-skärmar kan du välja *Visar → Klocka/beslut mot lyftaren*. Högtalare kan sättas till *Ner-signal*.
+
+## 3D-personer
+Rollerna visas som figurer i 3D:
+- **Domare och jury:** kostym, och en färgad ring på golvet visar rollen.
+- **Tränare:** overall.
+- **Lyftare:** trikå.
+- **Publik:** t-shirt.
+- **Övriga funktionärer:** pikétröja.
+
+Det finns nya roller för **Lyftare** och **Publik**. Kön (dam/herr) och klädfärg väljer du i rollens egenskaper. Knappen **Publik** i 3D-vyn fyller läktarna med åskådare.
+
+## Samarbete via fil
+- **Dela:** Spara filen och skicka den. Mottagaren öppnar den med Arkiv → Öppna fil.
+- **Slå ihop:** *Arkiv → Importera planer från annan fil* lägger till en kollegas planer som nya flikar.
+- **Kommentarer:** Kommentarer sparas i filen tillsammans med ditt namn. Namnet ställer du in under Arkiv → Inställningar.
+- **Autosparning:** Webbläsaren autosparar också planen, men det skyddar inte mot att webbläsardata rensas. Spara därför alltid till fil.
+
+Kortkommandon finns under **Arkiv → Kortkommandon & hjälp**.
