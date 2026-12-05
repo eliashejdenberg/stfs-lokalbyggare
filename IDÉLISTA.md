@@ -41,3 +41,8 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 - Ytterväggarna ritas som ett rum. Sedan delas det in i mindre rum genom att rita väggar inuti.
 - Det yttre rummet räknar bara den fria yta som blir kvar. Ytan för de inre rummen och väggarna dras av.
 - Ytan i m² stämmer då för varje rum utan att något räknas två gånger.
+
+## 9. Färg på golv och väggar
+- Golvfärgen ska kunna väljas per rum, till exempel grått betonggolv, trägolv eller blå matta.
+- Väggfärgen ska kunna väljas per rum och helst per vägg eller väggsektion.
+- Färgerna ska synas i ritningen, i utskriften och i 3D.
