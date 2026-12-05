@@ -15,3 +15,19 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
   - Om en blandning av riktningar ger fler platser kan den användas.
 - Antalet stänger och lyftare visas på ytan och räknas i packlistan.
 - Yta som blir över visas, så att man ser hur mycket som behövs för nästa stång.
+
+## 3. Redigera rum med 1 cm noggrannhet
+- I dag hoppar rummens hörn och väggar 25 cm åt gången. Det ska gå att flytta dem i steg om 1 cm.
+- Exakta mått ska också kunna skrivas in.
+
+## 4. Fristående väggar
+- Väggar ska kunna läggas till som inte sitter ihop med andra väggar eller hör till ett rum, till exempel en mellanvägg eller en skärmvägg mitt i en hall.
+- Väggen ska ha längd, tjocklek och vinkel och gå att flytta och rotera.
+
+## 5. Höjd på väggar och väggsektioner
+- Höjden ska kunna ställas in för en hel vägg eller för en del av en vägg, till exempel en lägre vägg under ett fönster eller en halvvägg.
+- Höjden ska synas i 3D och i siktkontrollerna.
+
+## 6. Vägghängda chinsräcken
+- En ny symbol för chinsräcke som monteras på en vägg.
+- Räcket fäster mot närmaste vägg när det placeras och visas i ritningen, i 3D och i packlistan.
