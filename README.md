@@ -31,7 +31,10 @@ När GitHub Pages är påslaget öppnas verktyget direkt på https://eliashejden
 - **Ordning (vad som ligger överst):**
   - Podier, mattor och plattformar (även podielängder) ritas alltid under det som står på dem. Ställ, stänger, stolar med mera syns alltså även om plattformen placeras efteråt. I 3D står sakerna på plattformen.
   - Du ändrar ordningen med högerklick eller i egenskaperna: *Lägg överst* (Ctrl+Shift+↑), *Flytta upp ett steg* (Ctrl+↑), *Flytta ned ett steg* (Ctrl+↓) och *Lägg underst* (Ctrl+Shift+↓). Det fungerar även mellan olika lager.
-- **Zoom:** mushjulet zoomar mjukt i små steg (cirka 8 % per hack). Knapparna + och − och tangenterna + och − zoomar 15 % åt gången.
+- **Zoom och scrollning:**
+  - Mushjulet zoomar mjukt i små steg (cirka 8 % per hack). Knapparna + och − och tangenterna + och − zoomar 15 % åt gången.
+  - På en pekplatta flyttar två fingrar upp, ned eller i sidled ritningen. Nyp med två fingrar för att zooma. Ctrl + scroll zoomar alltid.
+  - Under *Arkiv → Inställningar → Scrollning* väljer du om scrollning ska avgöras automatiskt, alltid zooma eller alltid panorera. Valet sparas i webbläsaren på datorn du använder.
 - **Panorera:** håll in högerknappen och dra. Ett vanligt högerklick öppnar snabbmenyn. Mittenknappen, mellanslag + dra och verktyget Panorera (H) fungerar också.
 - **Högerklick** öppnar en snabbmeny med bland annat rotera, gruppera, lås, uppbyggnadssteg och etikett med pil.
 - **Hjälplinjer** (rosa streckade linjer) visas när det du drar linjerar med ett annat objekt eller hörn. Håll in Alt för att stänga av dem.
@@ -111,6 +114,14 @@ Symbolerna finns under **Träningshall** i biblioteket.
 - Allt räknas i packlistan under *Träningshall*, även antalet lyftplatser och sittplatser.
 - Skivstängerna i ställ, rack och podielängder har samma 3D-modell som den vanliga skivstången.
 - Mallen **Uppvärmningsstation** har viktställ och magnesium på varsin sida om plattformen och två stolar bakom den.
+
+## Kablar i underlager
+Under *El & kablar* i fliken **Lager** finns underlager för olika kabeltyper: **Ethernet**, **El**, **HDMI** och **Övriga**.
+- Välj kabeltyp när du drar en kabel (verktyget *Kabel*), eller ändra typen i kabelns egenskaper.
+- Varje underlager kan visas eller döljas för sig. Under *El* ligger också eluttagen.
+- Du ändrar färg och namn direkt i listan. Knappen ━/┅ växlar mellan heldragen och streckad linje.
+- **+ Nytt underlager** skapar en egen typ, till exempel *Ljud* eller *Fiber*. Tar du bort ett underlager flyttas dess kablar till *Övriga*.
+- Packlistan räknar kabellängd per typ, och utskriftens teckenförklaring visar varje typ som används.
 
 ## OWLCMS och nätverk
 Fliken **OWLCMS** utgår från OWLCMS upplägg (Equipment Setup) och visar vad som finns och vad som saknas: router, sekreterarens dator (kör servern, kabel), speakerns dator (kabel), tidtagarens och marshalens dator (wifi), skrivare, klocka/beslutsskärm mot lyftaren, domarkontroller, ner-signal, resultattavla, försökstavla, resultatskärm i uppvärmningen och en Mini PC per skärm.

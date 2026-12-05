@@ -271,6 +271,7 @@ const ZCOL=Object.fromEntries(ZONEKINDS);
 const PLATECOL={25:'#ef1c1c',20:'#1c1cd6',15:'#f5e50a',10:'#16a34a',5:'#f8fafc',2.5:'#ef1c1c',2:'#1c1cd6',1.5:'#f5e50a',1:'#16a34a',0.5:'#f8fafc'};
 const BUMPER={25:7,20:6,15:5,10:4};
 const CHANGEH={5:23,2.5:21,2:19,1.5:17.5,1:16,0.5:13.5};
+const DEF_CABLES=()=>[{id:'eth',n:'Ethernet',c:'#2563eb'},{id:'el',n:'El',c:'#f59e0b'},{id:'hdmi',n:'HDMI',c:'#ea580c'},{id:'other',n:'Övriga',c:'#64748b'}];
 const PALETTE=['#2563eb','#16a34a','#ea580c','#ca8a04','#9333ea','#0891b2','#dc2626','#db2777','#0d9488','#7c3aed','#65a30d','#475569'];
 
 /* ---------------- ritfunktioner (lokala koordinater, centrerat) ---------------- */
@@ -433,7 +434,7 @@ function newPlan(name){return {id:uid(),name,items:[],underlay:null}}
 function newDoc(){
  return {app:'tavlingsplanerare',ver:1,name:'Ny tävling',rev:0,plans:[newPlan('Plan A')],cur:0,
   roles:clone(DEF_ROLES),flows:clone(DEF_FLOWS),acc:clone(DEF_ACC),accRoles:clone(DEF_ACCROLES),checklist:defChecklist(),
-  layers:Object.fromEntries(LAYERS.map(l=>[l[0],{v:true,l:false}])),flowVis:{},
+  layers:Object.fromEntries(LAYERS.map(l=>[l[0],{v:true,l:false}])),flowVis:{},cables:DEF_CABLES(),
   settings:{grid:50,snap:true,showGrid:true,safety:50,author:''},pack:(typeof DEF_KOLLI!=='undefined'&&DEF_KOLLI)?defPack():null,rules:defRules(),stf:1,stf2:1,stf3:1,comp:{jury:true,juryN:3},sight:{th:30,people:false},templates:[],exportPresets:null,assets:{}};
 }
 let doc=newDoc();
@@ -441,6 +442,8 @@ const plan=()=>doc.plans[doc.cur];
 const items=()=>plan().items;
 const byId=id=>items().find(i=>i.id===id);
 const roleOf=k=>doc.roles.find(r=>r.k===k)||{k,n:k,c:'#64748b'};
+const cableOf=id=>(doc.cables||[]).find(c=>c.id===id)||(doc.cables||[]).find(c=>c.id==='el')||(doc.cables||[])[0]||{id:'el',n:'El',c:'#f59e0b'};
+const cableVis=id=>cableOf(id).v!==false;
 const flowOf=id=>doc.flows.find(f=>f.id===id)||doc.flows[0]||{id:'x',n:'Flöde',c:'#2563eb'};
 const accOf=id=>doc.acc.find(a=>a.id===id)||{n:'?',t:'?',c:'#64748b'};
 
@@ -489,7 +492,7 @@ function bboxOf(list){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const it of list
 
 /* ---------------- tillstånd ---------------- */
 const st={sel:new Set(),tool:'select',place:null,draft:null,drag:null,view:{cx:2400,cy:1700,z:.2},
- roomMode:'click',zoneKind:'Publik',accZone:'z1',flowType:'atl',rtab:'props',libOpen:{},mouse:[0,0],space:false,clip:null,typeBuf:'',calib:null,dirty:false,fileHandle:null};
+ roomMode:'click',zoneKind:'Publik',accZone:'z1',flowType:'atl',cableType:'el',rtab:'props',libOpen:{},mouse:[0,0],space:false,clip:null,typeBuf:'',calib:null,dirty:false,fileHandle:null};
 
 /* ---------------- historik ---------------- */
 let hist=[],hidx=-1;
@@ -616,7 +619,7 @@ function rFlow(f){
  const pts=f.pts.map(p=>p.join(',')).join(' ');
  return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="60" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${ft.c}" stroke-opacity=".85" stroke-width="${f.sw||22}" stroke-linejoin="round" stroke-linecap="round" ${ft.dash?'stroke-dasharray="55 32"':''} marker-end="url(#m-${ft.id})"/></g>`;
 }
-function rCable(f){const pts=f.pts.map(p=>p.join(',')).join(' ');return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="40"/><polyline points="${pts}" fill="none" stroke="#f59e0b" stroke-width="6" stroke-dasharray="18 12" marker-start="url(#m-cable)" marker-end="url(#m-cable)"/></g>`}
+function rCable(f){const t=cableOf(f.ct),pts=f.pts.map(p=>p.join(',')).join(' '),a=f.pts[0],b=f.pts[f.pts.length-1];return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="40"/><polyline points="${pts}" fill="none" stroke="${t.c}" stroke-width="6" ${t.solid?'':'stroke-dasharray="18 12"'} stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="9" fill="${t.c}"/><circle cx="${b[0]}" cy="${b[1]}" r="9" fill="${t.c}"/></g>`}
 function rDim(d){return `<g data-id="${d.id}"><line x1="${d.a[0]}" y1="${d.a[1]}" x2="${d.b[0]}" y2="${d.b[1]}" stroke="transparent" stroke-width="40"/>`+dimLine(d.a,d.b,fmt(hyp(d.b[0]-d.a[0],d.b[1]-d.a[1]))+' cm',d.off||0,'#db2777')+'</g>'}
 function rCmt(c,i){return `<g data-id="${c.id}" transform="translate(${c.x} ${c.y})" opacity="${c.done?.45:1}"><path d="M0 0C-50 -50 -55 -110 0 -110C55 -110 50 -50 0 0Z" fill="${c.done?'#94a3b8':'#f43f5e'}" stroke="#fff" stroke-width="6"/>${T(0,-55,String(i+1),{fs:46,fw:800,fill:'#fff',halo:false})}</g>`}
 function rUnderlay(u,ctx){
@@ -638,7 +641,7 @@ function renderWorld(ctx){
  if(vis('cones')) for(const o of L) if(o.kind==='obj'&&(o.type==='camera'||o.type==='tv')&&vis(layerOf(o))) s+=rCone(o,o.id+(ctx.sfx||''));
  if(vis('platforms')){for(const o of by('platforms')) if(o.type==='carpet') s+=rObj(o); for(const o of by('platforms')) s+=rSafety(o);}
  for(const o of drawOrder(L.filter(o=>o.kind==='obj'&&o.type!=='carpet'&&['platforms','equip','furn','people','tech'].includes(layerOf(o))&&vis(layerOf(o)))))s+=rObj(o);
- if(vis('power')) for(const o of by('power')) s+=o.kind==='cable'?rCable(o):rObj(o);
+ if(vis('power')) for(const o of by('power')) s+=o.kind==='cable'?(cableVis(o.ct)?rCable(o):''):(o.type==='outlet'&&!cableVis('el')?'':rObj(o));
  if(vis('doors')) for(const d of by('doors')) s+=rDoor(d,ctx);
  if(vis('acc')) for(const a of L) if(a.kind==='check') s+=rCheck(a);
  if(vis('owl')) s+=owlSvg(pl);
@@ -733,7 +736,7 @@ function renderDraft(px){
  }
  if(d&&d.pts){
   const pts=[...d.pts]; const closedTool=['room','zone','acc'].includes(st.tool);
-  const col=st.tool==='flow'?flowOf(st.flowType).c:st.tool==='cable'?'#f59e0b':st.tool==='acc'?accOf(st.accZone).c:st.tool==='zone'?ZCOL[st.zoneKind]:'#2563eb';
+  const col=st.tool==='flow'?flowOf(st.flowType).c:st.tool==='cable'?cableOf(st.cableType).c:st.tool==='acc'?accOf(st.accZone).c:st.tool==='zone'?ZCOL[st.zoneKind]:'#2563eb';
   if(d.rect){
    const a=d.pts[0],b=m;const P=[[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]];
    s+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity=".08" stroke="${col}" stroke-width="${3*px}" pointer-events="none"/>`;
@@ -962,9 +965,20 @@ let ZA=null;
 function smoothZoom(f,sx,sy){const r=cv.getBoundingClientRect();if(sx===undefined){sx=r.width/2;sy=r.height/2}
  const base=ZA?ZA.t:st.view.z;ZA=Object.assign(ZA||{},{t:Math.max(.02,Math.min(4,base*f)),sx,sy});
  if(!ZA.run){ZA.run=true;const step=()=>{if(!ZA)return;const z=st.view.z,k=ZA.t/z;if(Math.abs(Math.log(k))<.004){zoomAt(k,ZA.sx,ZA.sy);ZA=null;return}zoomAt(Math.pow(k,.3),ZA.sx,ZA.sy);requestAnimationFrame(step)};requestAnimationFrame(step)}}
+let padT=0;
+function wheelMode(){try{return localStorage.getItem('tp-wheel')||'auto'}catch(e){return 'auto'}}
+function isMouseWheel(e){
+ // pekplatta: små/brutna steg eller sidledsrörelse; mushjul: hela hack (120) eller radläge
+ if(e.deltaMode!==0)return true;
+ if(e.deltaX!==0||!Number.isInteger(e.deltaY)||Math.abs(e.deltaY)<20){padT=performance.now();return false}
+ if(performance.now()-padT<600)return false;
+ const w=e.wheelDeltaY;if(w)return Math.abs(w)%120===0;
+ return Math.abs(e.deltaY)>=50}
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();
- if(e.ctrlKey||!e.shiftKey&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&!e.altKey&&true){let d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?600:1);d=Math.max(-150,Math.min(150,d));const f=Math.exp(-d*(e.ctrlKey?.006:.0008));if(Math.abs(e.deltaY)<40&&e.deltaMode===0)zoomAt(f,e.clientX-r.left,e.clientY-r.top);else smoothZoom(f,e.clientX-r.left,e.clientY-r.top)}
- else{st.view.cx+=e.deltaX/st.view.z;st.view.cy+=e.deltaY/st.view.z;renderCanvas()}},{passive:false});
+ const pad=!e.ctrlKey&&!isMouseWheel(e),mode=wheelMode();
+ const zoom=e.ctrlKey||(mode==='zoom'||mode==='auto'&&!pad)&&!e.shiftKey&&!e.altKey&&Math.abs(e.deltaY)>=Math.abs(e.deltaX);
+ if(zoom){let d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?600:1);d=Math.max(-150,Math.min(150,d));const f=Math.exp(-d*(e.ctrlKey?.006:.0008));if(Math.abs(e.deltaY)<40&&e.deltaMode===0)zoomAt(f,e.clientX-r.left,e.clientY-r.top);else smoothZoom(f,e.clientX-r.left,e.clientY-r.top)}
+ else{const k=e.deltaMode===1?33:1,dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX,dy=e.shiftKey&&!e.deltaX?0:e.deltaY;st.view.cx+=dx*k/st.view.z;st.view.cy+=dy*k/st.view.z;renderCanvas()}},{passive:false});
 svg.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'});
 svg.addEventListener('drop',e=>{e.preventDefault();const k=e.dataTransfer.getData('text/plain');const pl=libPlaceFromKey(k);if(!pl)return;const w=toWorld(e);const old=st.place;st.place=pl;const p=snapPt(w,e);doPlace(p[0],p[1]);st.place=old;});
 
@@ -991,7 +1005,7 @@ function finishDraft(cancel){
  if(t==='zone'&&P.length>=3) it={id:uid(),kind:'zone',zk:st.zoneKind,name:st.zoneKind,pts:P};
  if(t==='acc'&&P.length>=3) it={id:uid(),kind:'acc',zone:st.accZone,pts:P};
  if(t==='flow'&&P.length>=2) it={id:uid(),kind:'flow',ft:st.flowType,pts:P};
- if(t==='cable'&&P.length>=2) it={id:uid(),kind:'cable',pts:P};
+ if(t==='cable'&&P.length>=2) it={id:uid(),kind:'cable',ct:cableOf(st.cableType).id,pts:P};
  if(it&&t==='room')shareVerts(it);
  if(it){items().push(it);st.sel=new Set([it.id]);commit();if(t==='room'||t==='acc'||t==='zone')setTool('select');}
  renderAll();
@@ -1218,7 +1232,8 @@ function toolPanel(){
  if(t==='flow'||t==='cable'){
   h+=`<div class="sec"><div style="font-weight:700;font-size:14px">${t==='flow'?'Rita flöde':'Dra kabel'}</div>`;
   if(t==='flow') h+=`<div class="h">Flödestyp</div>`+doc.flows.map(f=>`<div class="layer" style="cursor:pointer;${st.flowType===f.id?'background:#eff6ff;border-radius:6px':''}" data-pickflow="${f.id}"><svg width="34" height="10" style="width:34px"><line x1="0" y1="5" x2="26" y2="5" stroke="${f.c}" stroke-width="4" ${f.dash?'stroke-dasharray="7 4"':''}/><path d="M24 0L34 5L24 10z" fill="${f.c}"/></svg><span class="n">${esc(f.n)}</span>${st.flowType===f.id?'✓':''}</div>`).join('');
-  h+=`<div class="note">Klicka punkter längs vägen. <b>Dubbelklicka</b> eller <b>Enter</b> för att avsluta. Pilen hamnar i sista punkten.</div></div>`;return h;
+  if(t==='cable') h+=`<div class="h">Kabeltyp (underlager)</div>`+doc.cables.map(c=>`<div class="layer" style="cursor:pointer;${st.cableType===c.id?'background:#eff6ff;border-radius:6px':''}" data-pickcable="${c.id}"><svg width="34" height="10" style="width:34px"><line x1="4" y1="5" x2="30" y2="5" stroke="${c.c}" stroke-width="4" ${c.solid?'':'stroke-dasharray="7 4"'}/><circle cx="4" cy="5" r="3.5" fill="${c.c}"/><circle cx="30" cy="5" r="3.5" fill="${c.c}"/></svg><span class="n">${esc(c.n)}</span>${st.cableType===c.id?'✓':''}</div>`).join('')+`<div class="note">Fler kabeltyper skapar du under fliken <b>Lager</b>, under El &amp; kablar.</div>`;
+  h+=`<div class="note">Klicka punkter längs vägen. <b>Dubbelklicka</b> eller <b>Enter</b> för att avsluta.${t==='flow'?' Pilen hamnar i sista punkten.':''}</div></div>`;return h;
  }
  const tips={callout:'Klicka först på det som ska pekas ut (ett objekt eller en punkt) och sedan där texten ska stå.',door:'Klicka på en vägg för att sätta in en dörr. Den lägger sig automatiskt längs väggen.',measure:'Klicka två punkter för att mäta. Måttet sparas i lagret Mått.',text:'Klicka där texten ska stå.',cmt:'Klicka där kommentaren ska sitta.',calib:'Klicka två punkter på bakgrundsritningen vars verkliga avstånd du vet.',pan:'Dra för att panorera. Hjulet zoomar.'};
  if(tips[t]) return `<div class="sec"><div style="font-weight:700;font-size:14px">${TOOLS.find(x=>x[0]===t)?.[1]||'Kalibrera'}</div><div class="note">${tips[t]}</div></div>`;
@@ -1288,7 +1303,7 @@ function propsPanel(){
    <div class="brow"><button class="b2" data-act="revflow">Vänd riktning</button></div><div class="note">Dubbelklicka på linjen för att lägga till en brytpunkt. Alt-klicka på en punkt för att ta bort den.</div></div><div class="sec">${common()}</div>`;return h;
  }
  if(it.kind==='cable'){let L=0;for(let i=1;i<it.pts.length;i++)L+=hyp(it.pts[i][0]-it.pts[i-1][0],it.pts[i][1]-it.pts[i-1][1]);
-  return `<div class="sec"><div style="font-weight:700;font-size:14px">Kabel</div>${F.ro('Längd',fmt(L/100,1),'m')}${F.ro('Rekommenderad kabel',fmt(Math.ceil(L/100*1.15+1)),'m')}</div><div class="sec">${common()}</div>`}
+  return `<div class="sec"><div style="font-weight:700;font-size:14px">Kabel</div>${F.sel('Typ (underlager)','ct',cableOf(it.ct).id,doc.cables.map(c=>[c.id,c.n]))}${F.ro('Längd',fmt(L/100,1),'m')}${F.ro('Rekommenderad kabel',fmt(Math.ceil(L/100*1.15+1)),'m')}</div><div class="sec">${common()}</div>`}
  if(it.kind==='dim') return `<div class="sec"><div style="font-weight:700;font-size:14px">Mått</div>${F.ro('Avstånd',fmt(hyp(it.b[0]-it.a[0],it.b[1]-it.a[1])),'cm')}${F.num('Förskjutning','off',it.off||0,'cm')}<div class="brow"><button class="b2 red" data-act="del">Ta bort</button></div></div>`;
  if(it.kind==='check') return `<div class="sec"><div style="font-weight:700;font-size:14px">Kontrollpunkt</div><div class="muted">Ackrediteringskontroll</div>${F.text('Etikett','label',it.label||'')}<div class="brow"><button class="b2 red" data-act="del">Ta bort</button></div></div>`;
  if(it.kind==='cmt'){
@@ -1354,6 +1369,7 @@ $('#rbody').addEventListener('change',e=>{
  if(el.dataset.pt!==undefined||el.dataset.wl!==undefined||el.dataset.plates){commit();renderAll();return}
  if(el.dataset.acc){const [i,k]=el.dataset.acc.split(':');doc.acc[+i][k]=el.value;commit();renderAll();return}
  if(el.dataset.accrole!==undefined){doc.accRoles[+el.dataset.accrole][0]=el.value;commit();return}
+ if(el.dataset.cl){const [i,k]=el.dataset.cl.split(':');doc.cables[+i][k]=el.value;commit();renderCanvas();if(k==='c')renderRight();return}
  if(el.dataset.fl){const [i,k]=el.dataset.fl.split(':');doc.flows[+i][k]=el.value;commit();renderAll();return}
  if(el.dataset.ck){const [id,k]=el.dataset.ck.split(':');const c=doc.checklist.find(c=>c.id===id);c[k]=k==='need'?+el.value:el.value;commit();renderRight();return}
  if(el.dataset.ul){const u=plan().underlay;const k=el.dataset.ul;u[k]=k==='op'?+el.value/100:+el.value;commit();renderCanvas();return}
@@ -1387,6 +1403,7 @@ $('#rbody').addEventListener('click',e=>{
  const tg=t.closest('[data-tog]');if(tg){const f=tg.dataset.tog;const sel=[...st.sel].map(byId).filter(Boolean);const nv=f==='props.clock'?!isClock(sel[0]):f==='props.skirt'?!(sel[0].props.skirt!==false):!getP(sel[0],f);sel.forEach(i=>setP(i,f,nv));commit();renderAll();return}
  const sc=t.closest('[data-setc]');if(sc){const f=sc.dataset.setc;[...st.sel].map(byId).forEach(i=>setP(i,f,sc.dataset.c));commit();renderAll();return}
  const rm=t.closest('[data-rmode]');if(rm){st.roomMode=rm.dataset.rmode;st.draft=null;renderRight();return}
+ const pc=t.closest('[data-pickcable]');if(pc){st.cableType=pc.dataset.pickcable;renderRight();renderCanvas();return}
  const pf=t.closest('[data-pickflow]');if(pf){st.flowType=pf.dataset.pickflow;renderRight();renderCanvas();return}
  const a2=t.closest('[data-act2]');if(a2){const a=a2.dataset.act2;
   if(a==='addseg'){const L=+$('#segL').value,A=$('#segA').value;if(L>0){if(st.draft.pts.length>=2)addSegment(L,+A);else addSegment(L,null,+A)}setTimeout(()=>$('#segL')?.focus(),20)}
@@ -1404,6 +1421,10 @@ $('#rbody').addEventListener('click',e=>{
  const lo=t.closest('[data-lonly]');if(lo){const k=lo.dataset.lonly;for(const l of LAYERS)doc.layers[l[0]].v=l[0]===k||l[0]==='rooms';commit();renderAll();return}
  if(t.closest('[data-lall]')){for(const l of LAYERS)doc.layers[l[0]].v=true;commit();renderAll();return}
  const fv=t.closest('[data-fv]');if(fv){const k=fv.dataset.fv;doc.flowVis[k]=doc.flowVis[k]===false;commit();renderAll();return}
+ const cv=t.closest('[data-cv]');if(cv){const c=doc.cables.find(x=>x.id===cv.dataset.cv);c.v=c.v===false;commit();renderAll();return}
+ const cds=t.closest('[data-cdash]');if(cds){const c=doc.cables[+cds.dataset.cdash];c.solid=c.solid?0:1;commit();renderAll();return}
+ const cdl=t.closest('[data-cdel]');if(cdl){const id=cdl.dataset.cdel,used=items().filter(i=>i.kind==='cable'&&cableOf(i.ct).id===id);const to=doc.cables.find(c=>c.id==='other'&&c.id!==id)||doc.cables.find(c=>c.id!==id);if(used.length&&!confirm(`${used.length} kablar ligger i det här underlagret. Ta bort det ändå? Kablarna flyttas till "${to.n}".`))return;used.forEach(i=>i.ct=to.id);doc.cables=doc.cables.filter(c=>c.id!==id);if(st.cableType===id)st.cableType=to.id;commit();renderAll();return}
+ if(t.closest('[data-cadd]')){doc.cables.push({id:uid(),n:'Nytt underlager',c:PALETTE[(doc.cables.length+3)%PALETTE.length]});commit();renderRight();setTimeout(()=>{const ins=document.querySelectorAll('[data-cl$=":n"]');const x=ins[ins.length-1];x?.focus();x?.select()},30);return}
  const fd=t.closest('[data-fdel]');if(fd){const id=fd.dataset.fdel;if(items().some(i=>i.kind==='flow'&&i.ft===id)&&!confirm('Flöden av den här typen finns i planen. Ta bort typen ändå? (flödena får första typen)'))return;doc.flows=doc.flows.filter(f=>f.id!==id);commit();renderAll();return}
  const fds=t.closest('[data-fdash]');if(fds){const f=doc.flows[+fds.dataset.fdash];f.dash=f.dash?0:1;commit();renderAll();return}
  if(t.closest('[data-fadd]')){doc.flows.push({id:uid(),n:'Ny flödestyp',c:PALETTE[doc.flows.length%PALETTE.length]});commit();renderRight();return}
@@ -1449,12 +1470,16 @@ function alignSel(k){
 }
 
 /* ---------------- lagerpanel ---------------- */
+function cableSubRows(){const L=items(),off=!doc.layers.power.v;
+ return `<div style="margin:2px 0 6px 22px;border-left:2px solid #fde68a;padding-left:6px${off?';opacity:.5':''}">`+doc.cables.map((c,i)=>{const n=L.filter(x=>x.kind==='cable'&&cableOf(x.ct).id===c.id).length+(c.id==='el'?L.filter(x=>x.type==='outlet').length:0);
+  return `<div class="layer ${c.v===false?'off':''}" style="padding:2px 0"><button data-cv="${c.id}" title="Visa/dölj">${ico(c.v===false?'eyeoff':'eye',15)}</button><input type="color" value="${c.c}" data-cl="${i}:c" title="Färg" style="width:22px;height:18px;border:none;background:none;flex:none"><input class="in" value="${esc(c.n)}" data-cl="${i}:n" style="padding:2px 6px;font-size:12px"><span class="c">${n}</span><button data-cdash="${i}" title="Heldragen/streckad">${c.solid?'━':'┅'}</button>${doc.cables.length>1?`<button data-cdel="${c.id}" title="Ta bort">✕</button>`:''}</div>`}).join('')+
+  `<div class="brow" style="margin-top:4px"><button class="b2" data-cadd="1">+ Nytt underlager</button></div></div>`}
 function countLayer(k){return items().filter(i=>layerOf(i)===k).length}
 function layersPanel(){
  const u=plan().underlay;
  let h=`<div class="sec"><div class="h" style="margin-top:0">Lager <span class="sp"></span><span class="lnk" data-lall="1" style="text-transform:none;letter-spacing:0">visa alla</span></div>`;
  h+=LAYERS.map(([k,n,c])=>{const L=doc.layers[k],cnt=k==='underlay'?(u?'1':'–'):countLayer(k)+(k==='cones'?'':'');
-  return `<div class="layer ${L.v?'':'off'}"><button data-lv="${k}" title="Visa/dölj">${ico(L.v?'eye':'eyeoff',16)}</button><span class="dot" style="background:${c}"></span><span class="n">${n}</span><span class="c">${k==='cones'?'':cnt}</span><button data-lonly="${k}" title="Visa bara detta lager (+ rum)" style="font-size:10px">◎</button><button data-ll="${k}" title="Lås/lås upp">${ico(L.l?'lock':'unlock',16)}</button></div>`}).join('');
+  return `<div class="layer ${L.v?'':'off'}"><button data-lv="${k}" title="Visa/dölj">${ico(L.v?'eye':'eyeoff',16)}</button><span class="dot" style="background:${c}"></span><span class="n">${n}</span><span class="c">${k==='cones'?'':cnt}</span><button data-lonly="${k}" title="Visa bara detta lager (+ rum)" style="font-size:10px">◎</button><button data-ll="${k}" title="Lås/lås upp">${ico(L.l?'lock':'unlock',16)}</button></div>`+(k==='power'?cableSubRows():'')}).join('');
  h+=`<div class="note">◎ visar bara det lagret (plus rummen). Låsta lager går inte att markera eller flytta.</div></div>`;
  h+=`<div class="sec"><div class="h" style="margin-top:0">Bakgrundsritning</div>`;
  if(u&&doc.assets[u.src]){h+=`<div class="row"><span class="lbl">Synlighet</span><input type="range" min="5" max="100" data-ul="op" value="${Math.round((u.op??.5)*100)}" style="flex:1"></div>
@@ -1546,7 +1571,7 @@ function inventory(pl){
  for(const t of ['backdrop','rollup','beachflag','drape','carpet']) if(cnt(t)) add('Dekor & marknadsföring',TYPES[t].n,cnt(t),t);
  for(const t of ['firstaid','aed']) if(cnt(t)) add('Sjukvård & säkerhet',TYPES[t].n,cnt(t),t);
  const tvs=L.filter(i=>i.type==='tv');if(tvs.length){const by={};tvs.forEach(t=>by[t.props.inch]=(by[t.props.inch]||0)+1);rows.at(-1)&&rows.find(r=>r.key==='tv')&&(rows.find(r=>r.key==='tv').n+=' ('+Object.entries(by).map(([k,v])=>`${v}× ${k}"`).join(', ')+')')}
- const cab=L.filter(i=>i.kind==='cable').reduce((s,c)=>{let l=0;for(let i=1;i<c.pts.length;i++)l+=hyp(c.pts[i][0]-c.pts[i-1][0],c.pts[i][1]-c.pts[i-1][1]);return s+Math.ceil(l/100*1.15+1)},0);if(cab) add('Teknik & el','Kabel (inkl. 15 % marginal)',cab,'cable','m');
+ for(const ct of doc.cables){const cab=L.filter(i=>i.kind==='cable'&&cableOf(i.ct).id===ct.id).reduce((s,c)=>{let l=0;for(let i=1;i<c.pts.length;i++)l+=hyp(c.pts[i][0]-c.pts[i-1][0],c.pts[i][1]-c.pts[i-1][1]);return s+Math.ceil(l/100*1.15+1)},0);if(cab) add('Teknik & el',`Kabel: ${ct.n} (inkl. 15 % marginal)`,cab,'cable','m')}
  const roles={};L.filter(i=>i.type==='role').forEach(i=>roles[i.props.role]=(roles[i.props.role]||0)+1);
  for(const r of doc.roles) if(roles[r.k]) add('Personal (platser)',r.n,roles[r.k],'role:'+r.k);
  return rows;
@@ -1656,10 +1681,11 @@ function settingsDialog(){
   ${F.num('Rutnät','@grid',doc.settings.grid,'cm')}${F.num('Säkerhetszon (standard)','@safety',doc.settings.safety,'cm')}
   <label class="cb"><input type="checkbox" id="sSnap" ${doc.settings.snap?'checked':''}> Snäpp till rutnät och hörn</label>
   <label class="cb"><input type="checkbox" id="sGrid" ${doc.settings.showGrid?'checked':''}> Visa rutnät</label>
+  <div class="row"><span class="lbl">Scrollning</span><select class="in" id="sWheel">${[['auto','Automatiskt: mushjul zoomar, pekplatta panorerar'],['zoom','Scrollning zoomar alltid'],['pan','Scrollning panorerar alltid (Ctrl + scroll zoomar)']].map(([k,n])=>`<option value="${k}" ${wheelMode()===k?'selected':''}>${n}</option>`).join('')}</select></div>
   <label class="cb"><input type="checkbox" id="sSafeAll"> Sätt säkerhetszonen på alla befintliga uppvärmnings- och träningsplattformar</label>
  </div><div class="mfoot"><button class="b2" data-m="close">Avbryt</button><button class="b2 pri" data-m="ok">Spara</button></div>`,()=>{
   const g=k=>$(`#modal [data-f="@${k}"]`).value;doc.settings.author=g('author');doc.settings.grid=Math.max(1,+g('grid')||50);doc.settings.safety=Math.max(0,+g('safety')||0);
-  doc.settings.snap=$('#sSnap').checked;doc.settings.showGrid=$('#sGrid').checked;
+  doc.settings.snap=$('#sSnap').checked;doc.settings.showGrid=$('#sGrid').checked;try{localStorage.setItem('tp-wheel',$('#sWheel').value)}catch(e){}
   if($('#sSafeAll').checked) items().forEach(i=>{if(i.type==='warmPlat'||i.type==='trainPlat')i.props.safety=doc.settings.safety});
   commit();renderAll()});
 }
@@ -1712,6 +1738,7 @@ $('#fImport').addEventListener('change',async e=>{
   Object.assign(doc.assets,d.assets||{});
   for(const r of d.roles||[]) if(!doc.roles.some(x=>x.k===r.k)) doc.roles.push(r);
   for(const fl of d.flows||[]) if(!doc.flows.some(x=>x.id===fl.id)) doc.flows.push(fl);
+  for(const c of d.cables||[]) if(!doc.cables.some(x=>x.id===c.id)) doc.cables.push(c);
   for(const t of d.templates||[]) if(!doc.templates.some(x=>x.id===t.id)) doc.templates.push(t);
   doc.cur=doc.plans.length-n;st.sel.clear();commit();renderAll();toast(n+' plan'+(n>1?'er':'')+' importerade som nya flikar');
  }catch(err){alert('Kunde inte importera filen. Är det en sparad tävlingsplan (.json)?')}
@@ -1838,7 +1865,7 @@ function legendSvg(layerSet,x,y,w,maxY){
  if(layerSet.has('zones')){const used=[...new Set(L.filter(i=>i.kind==='zone').map(i=>i.zk))];used.forEach(z=>row(`<rect x="0" y="-1.5" width="8" height="3" fill="${ZCOL[z]||'#64748b'}" fill-opacity=".15" stroke="${ZCOL[z]||'#64748b'}" stroke-width=".35" stroke-dasharray="1 .6"/>`,'Yta: '+z))}
  if(layerSet.has('acc')){const used=new Set(L.filter(i=>i.kind==='acc').map(i=>i.zone));doc.acc.filter(a=>used.has(a.id)).forEach(a=>row(`<circle cx="4" r="2" fill="${a.c}"/><text x="4" y=".95" font-size="2.2" font-weight="800" fill="#fff" text-anchor="middle">${esc(a.n)}</text>`,a.t));if(L.some(i=>i.kind==='check'))row(`<path d="M4 -2.2L5.8 -1.5V0C5.8 1.3 4.9 2 4 2.3C3.1 2 2.2 1.3 2.2 0V-1.5Z" fill="#0f172a"/>`,'Kontrollpunkt')}
  if(layerSet.has('owl')){for(const [k,n] of [['eth','Nätverkskabel'],['video','HDMI / USB-C'],['usb','USB'],['audio','Ljud'],['wifi','Wifi']])row(`<line x1="0" y1="0" x2="8" y2="0" stroke="${OWLCOL[k]}" stroke-width=".8" ${k==='wifi'?'stroke-dasharray="1.2 .8"':''}/>`,n)}
- if(layerSet.has('power')&&L.some(i=>i.kind==='cable'))row(`<line x1="0" y1="0" x2="8" y2="0" stroke="#f59e0b" stroke-width=".6" stroke-dasharray="1.2 .8"/>`,'Kabel');
+ if(layerSet.has('power')){const used=new Set(L.filter(i=>i.kind==='cable').map(i=>cableOf(i.ct).id));doc.cables.filter(c=>used.has(c.id)&&c.v!==false).forEach(c=>row(`<line x1="0" y1="0" x2="8" y2="0" stroke="${c.c}" stroke-width=".7" ${c.solid?'':'stroke-dasharray="1.2 .8"'}/>`,'Kabel: '+c.n))}
  return s;
 }
 function drawingPage(name,layerSet,pageNo,total,build){
