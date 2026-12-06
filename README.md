@@ -124,9 +124,9 @@ Rum och ytor är nu samma sak: **Ytor**. Det som tidigare var ytor (publik, atle
 
 ## Konditionsutrustning och hyllor
 Under *Träningshall* i biblioteket finns:
-- roddmaskin (RowErg), med en switch i egenskaperna: liggande till vänster, stående (uppställd för förvaring) till höger
-- SkiErg med golvstativ
-- BikeErg, Echo bike och Assault bike
+- roddmaskin (RowErg), med en switch i egenskaperna: liggande (244 × 61 cm, 36 cm hög, streckad ram för rekommenderat golvutrymme 274 × 122 cm) till vänster, stående (64 × 84 cm, 244 cm hög) till höger
+- SkiErg med golvstativ (61 × 132 cm, 216 cm hög)
+- BikeErg (122 × 61 cm, 110 cm hög), Echo bike (140 × 75 cm, 133 cm hög) och Assault bike
 - löpband (storleken går att ändra)
 - plyolåda (75 × 50 cm, 60 cm hög)
 - vägghylla, som fäster på närmaste vägg; höjden på den nedersta hyllan och antalet hyllplan ställs in i egenskaperna
