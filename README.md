@@ -127,6 +127,20 @@ Symbolerna finns under **Träningshall** i biblioteket.
 - **Färger:** välj golvfärg (bland annat betong, trägolv och blå matta) och väggfärg per rum, och väggfärg per väggsektion. Färgerna syns i ritningen, i utskriften och i 3D.
 - **Chinsräcke:** finns under Träningshall i biblioteket. Det fäster mot närmaste vägg när det placeras eller flyttas (håll Alt för att lossa det) och följer med när väggen flyttas. Monteringshöjden ställs in i egenskaperna.
 
+## Säkerhet & utrymning
+- Lagret **Säkerhet & utrymning** innehåller brandsläckare, brandpost, hjärtstartare, första hjälpen, nödutgångsskylt och återsamlingsplats. Brandposten och nödutgångsskylten fäster mot närmaste vägg.
+- **Nödutgång** (i biblioteket) sätter in en dörr som är markerad som nödutgång. Den får en grön skylt när lagret visas.
+- **Nödväg** (i biblioteket) ritar en grön streckad pil. Låt den sluta vid en nödutgång.
+- Kontrollen **Nödutgångar, nödvägar och säkerhetsutrustning** under Kontroller visar:
+  - ✕ om ingen nödutgång finns, eller om en nödväg inte slutar vid en nödutgång.
+  - ! om brandsläckare, hjärtstartare, första hjälpen eller nödvägar saknas, eller om ett rum ligger mer än 25 m från närmaste brandsläckare.
+- Exportkombinationen *Säkerhet & utrymning* skriver ut rum, dörrar och det nya lagret.
+
+## Förvaring av kollin
+- Lagret **Förvaring & kollin** innehåller SM-kittets kollin som lådor i ritningen. Välj kollinummer i egenskaperna. Måtten hämtas då från kollilistan.
+- Kontrollen **Kollin som beställs har en förvaringsplats** listar varje kolli som planen kräver. Den är inte godkänd förrän varje sådant kolli ligger utlagt i ritningen. Kollin som ligger utlagda men inte behövs markeras med !.
+- **Lägg ut saknade kollin** (under Kontroller eller under Packlista → Kollin att beställa) lägger ut alla saknade kollin i rum som heter eller är av typen Förråd. Saknas förråd hamnar de till höger om lokalen. Dra dem sedan dit de ska stå.
+
 ## Kablar i underlager
 Under *El & kablar* i fliken **Lager** finns underlager för olika kabeltyper: **Ethernet**, **El**, **HDMI** och **Övriga**.
 - Välj kabeltyp när du drar en kabel (verktyget *Kabel*), eller ändra typen i kabelns egenskaper.

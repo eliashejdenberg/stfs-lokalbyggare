@@ -47,12 +47,27 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 - Väggfärgen ska kunna väljas per rum och helst per vägg eller väggsektion.
 - Färgerna ska synas i ritningen, i utskriften och i 3D.
 
-## 10. Nödutgångar, brandsläckare och liknande
+## 10. Nödutgångar, brandsläckare och liknande – ✅ klar 2026-12-06
 - Objekt för brandsläckare, defibrilator, första hjälpen och liknande saker
 - Nödutgångar ska kunnas placeras ut samt nödvägar till dessa
 - Allt detta ska vara ett nytt läger
 
-## 11. SM-kittets kollin som föremål i ritningen
+## 11. SM-kittets kollin som föremål i ritningen – ✅ klar 2026-12-06
 - Alla kollin från SM-kittet ska finnas som föremål som kan läggas ut i ritningen, till exempel lådor, flightcases och pallar, med rätt mått.
 - Syftet är att kunna planera var kollina och emballaget förvaras i lokalen under tävlingen.
 - Om utrustningen i planen kräver att ett kolli beställs ska kollit dyka upp under fliken Kontroller. Kontrollen är inte godkänd förrän kollit har fått en förvaringsplats i ritningen.
+
+## 12. Dörrar försvinner med väggen
+- När en vägg eller ett rum tas bort ska dörrarna i väggen tas bort samtidigt.
+
+## 13. Fönster
+- Fönster ska kunna sättas i väggar, på samma sätt som dörrar.
+- Bredd och höjd ska gå att justera, liksom höjden från golvet till fönstrets underkant.
+- Fönstren ska synas i ritningen och i 3D.
+
+## 14. Felsök rumsindelning
+- Det är krångligt att dela in rum och att lägga till nya rum intill eller inuti befintliga rum.
+- Gå igenom arbetsflödet, hitta det som krånglar och gör det enklare.
+
+## 15. Domarraden med rätt avstånd direkt
+- När domarraden placeras ska domarna redan stå med rätt avstånd, det vill säga 3 m från huvuddomaren till varje sidodomare.

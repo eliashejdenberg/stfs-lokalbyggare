@@ -261,7 +261,7 @@ const nrm=a=>((a%360)+540)%360-180;
 const LAYERS=[
  ['underlay','Bakgrundsritning','#94a3b8'],['rooms','Rum & väggar','#1e293b'],['doors','Dörrar','#dc2626'],
  ['zones','Ytor / zoner','#9333ea'],['acc','Ackrediteringszoner','#b91c1c'],['platforms','Plattformar','#1b14b8'],
- ['equip','Lyftutrustning','#6b7280'],['furn','Möbler & avskärmning','#78716c'],['people','Roller & personer','#ea580c'],
+ ['equip','Lyftutrustning','#6b7280'],['furn','Möbler & avskärmning','#78716c'],['safety','Säkerhet & utrymning','#16a34a'],['store','Förvaring & kollin','#a16207'],['people','Roller & personer','#ea580c'],
  ['tech','Teknik','#0891b2'],['cones','Synfält','#38bdf8'],['owl','OWLCMS & nätverk','#7c3aed'],['flows','Flöden','#2563eb'],['power','El & kablar','#f59e0b'],
  ['dims','Mått','#64748b'],['labels','Etiketter & text','#334155'],['cmts','Kommentarer','#f43f5e']];
 const LNAME=Object.fromEntries(LAYERS.map(l=>[l[0],l[1]]));
@@ -363,6 +363,11 @@ const TYPES={
  tbench:{n:'Träningsbänk',layer:'equip',w:130,h:45,draw:()=>`<rect x="-65" y="-22.5" width="130" height="45" rx="10" fill="#1f2937"/><rect x="-55" y="-14" width="110" height="28" rx="8" fill="#374151"/>`},
  machine:{n:'Maskin',layer:'equip',w:200,h:120,sized:1,props:{name:'Maskin'},draw:o=>`<rect x="${-o.w/2}" y="${-o.h/2}" width="${o.w}" height="${o.h}" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="3"/><path d="M${-o.w/2} ${o.h/2}L${o.w/2} ${-o.h/2}" stroke="#94a3b8" stroke-width="2"/>`+T(0,9,o.props.name||'Maskin',{fs:Math.min(28,o.w/7),fw:700,fill:'#334155'})},
  chinbar:{n:'Chinsräcke',layer:'equip',w:120,h:60,sized:1,props:{mount:230},draw:o=>{const w=o.w,h=o.h;return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#f1f5f9" fill-opacity=".35" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>`+[-1,1].map(s=>`<rect x="${s*(w/2-14)-9}" y="${-h/2}" width="18" height="7" fill="#334155"/><rect x="${s*(w/2-14)-3}" y="${-h/2}" width="6" height="${h-6}" fill="#475569"/>`).join('')+`<rect x="${-w/2}" y="${h/2-11}" width="${w}" height="7" rx="3.5" fill="#18181b"/>`+T(0,0,'CHINS',{fs:13,fw:800,fill:'#334155',halo:false})}},
+ extinguisher:{n:'Brandsläckare',layer:'safety',w:36,h:36,draw:()=>`<rect x="-18" y="-18" width="36" height="36" rx="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/><rect x="-6" y="-7" width="12" height="20" rx="4" fill="#fff"/><path d="M-2 -7V-12H8L11 -8" stroke="#fff" stroke-width="3" fill="none"/>`},
+ firehose:{n:'Brandpost / slang',layer:'safety',w:60,h:24,draw:()=>`<rect x="-30" y="-12" width="60" height="24" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/><circle r="8" fill="none" stroke="#fff" stroke-width="3"/><circle r="3" fill="#fff"/>`},
+ exitsign:{n:'Nödutgångsskylt',layer:'safety',w:60,h:14,draw:()=>`<rect x="-30" y="-7" width="60" height="14" rx="2" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/><path d="M-6 0H18M12 -4L18 0L12 4" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="-18" cy="-2" r="2.5" fill="#fff"/><path d="M-18 1L-21 5M-18 1L-15 5" stroke="#fff" stroke-width="2"/>`},
+ assembly:{n:'Återsamlingsplats',layer:'safety',w:150,h:150,draw:()=>`<rect x="-75" y="-75" width="150" height="150" rx="8" fill="#16a34a" stroke="#14532d" stroke-width="3"/>${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 -20L-14 -42H14Z" fill="#fff"/>`).join('')}<circle cx="-10" cy="-2" r="7" fill="#fff"/><circle cx="10" cy="-2" r="7" fill="#fff"/><path d="M-22 22C-22 8 -12 6 -10 6S2 8 2 22M-2 22C-2 8 8 6 10 6S22 8 22 22" fill="#fff"/>`+T(0,64,'ÅTERSAMLING',{fs:14,fw:800,fill:'#fff',halo:false})},
+ kolli:{n:'Kolli',layer:'store',w:120,h:80,sized:1,props:{no:''},draw:o=>{const w=o.w,h=o.h,k=kolliOf(o.props.no),m=Math.min(w,h),fs=Math.max(14,Math.min(46,m*.36));return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#d6b98c" stroke="#78350f" stroke-width="3"/><path d="M${-w/2} ${-h/2}L${w/2} ${h/2}M${w/2} ${-h/2}L${-w/2} ${h/2}" stroke="#78350f" stroke-width="1.5" opacity=".3"/>`+T(0,k&&k.mark&&m>=70?-fs*.1:fs*.35,k?'K'+k.no:'Kolli ?',{fs,fw:800,fill:'#451a03'})+(k&&k.mark&&m>=70?T(0,fs*.85,k.mark,{fs:fs*.5,fill:'#78350f',halo:false}):'')}},
  ghd:{n:'GHD',layer:'equip',w:180,h:80,draw:()=>`<rect x="-90" y="-40" width="180" height="80" fill="#f1f5f9" fill-opacity=".4" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/><rect x="-80" y="-3.5" width="160" height="7" fill="#18181b"/><rect x="-82" y="-35" width="7" height="70" fill="#18181b"/><rect x="75" y="-35" width="7" height="70" fill="#18181b"/><rect x="9" y="-26" width="34" height="24" rx="10" fill="#0a0a0a"/><rect x="9" y="2" width="34" height="24" rx="10" fill="#0a0a0a"/><rect x="-63" y="-21" width="30" height="42" fill="#3f3f46"/><rect x="-77" y="-20" width="10" height="40" rx="5" fill="#0a0a0a"/><line x1="44" y1="-42" x2="44" y2="42" stroke="#52525b" stroke-width="3.5"/>`+T(-20,-28,'GHD',{fs:16,fw:800,fill:'#334155',halo:false})},
  kbrack:{n:'Kettlebells',layer:'equip',w:120,h:40,sized:1,draw:o=>{let g=`<rect x="${-o.w/2}" y="-20" width="${o.w}" height="40" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>`;const n=Math.max(1,Math.floor(o.w/24));for(let i=0;i<n;i++)g+=`<circle cx="${-o.w/2+12+i*(o.w-24)/Math.max(1,n-1)}" cy="0" r="9" fill="#111827"/>`;return g}},
  dbrack:{n:'Hantlar',layer:'equip',w:200,h:60,sized:1,draw:o=>{let g=`<rect x="${-o.w/2}" y="-30" width="${o.w}" height="60" rx="5" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>`;const n=Math.max(1,Math.floor(o.w/28));for(let i=0;i<n;i++){const x=-o.w/2+14+i*(o.w-28)/Math.max(1,n-1);g+=`<rect x="${x-2}" y="-18" width="4" height="36" fill="#6b7280"/><rect x="${x-7}" y="-22" width="14" height="8" rx="2" fill="#111827"/><rect x="${x-7}" y="14" width="14" height="8" rx="2" fill="#111827"/>`}return g}},
@@ -380,8 +385,8 @@ const TYPES={
  beachflag:{n:'Beachflagga',layer:'furn',w:60,h:60,props:{height:300},draw:()=>`<circle r="16" fill="#94a3b8" stroke="#334155" stroke-width="3"/><path d="M0 0C14 -6 30 -18 26 -30C18 -26 8 -14 0 -2Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/><circle r="4" fill="#0f172a"/>`},
  drape:{n:'Draperi',layer:'furn',w:290,h:12,sized:1,props:{height:490},draw:o=>{const w=o.w,n=Math.max(2,Math.round(w/25));let d=`M${-w/2} 0`;for(let i=0;i<n;i++){const x0=-w/2+w*i/n,x1=-w/2+w*(i+1)/n;d+=`Q${(x0+x1)/2} ${i%2?8:-8} ${x1} 0`}return `<path d="${d}" fill="none" stroke="#1e3a8a" stroke-width="7"/>`}},
  carpet:{n:'Eventmatta',layer:'platforms',w:1000,h:200,sized:1,props:{variant:'blå',height:1},draw:o=>`<rect x="${-o.w/2}" y="${-o.h/2}" width="${o.w}" height="${o.h}" fill="${o.props.variant==='navy'?'#1e2a5a':'#2563eb'}" fill-opacity=".35" stroke="${o.props.variant==='navy'?'#1e2a5a':'#1d4ed8'}" stroke-width="3" stroke-dasharray="20 10"/>`},
- firstaid:{n:'Första hjälpen',layer:'furn',w:50,h:36,draw:()=>`<rect x="-25" y="-18" width="50" height="36" rx="5" fill="#16a34a" stroke="#14532d" stroke-width="2"/><path d="M-12 0H12M0 -12V12" stroke="#fff" stroke-width="8"/>`},
- aed:{n:'Hjärtstartare',layer:'furn',w:44,h:44,draw:()=>`<rect x="-22" y="-22" width="44" height="44" rx="6" fill="#059669" stroke="#064e3b" stroke-width="2"/><path d="M0 14C-16 2 -16 -12 -7 -12C-3 -12 0 -9 0 -6C0 -9 3 -12 7 -12C16 -12 16 2 0 14Z" fill="#fff"/><path d="M2 -9L-4 1H1L-2 9L5 -2H0Z" fill="#059669"/>`},
+ firstaid:{n:'Första hjälpen',layer:'safety',w:50,h:36,draw:()=>`<rect x="-25" y="-18" width="50" height="36" rx="5" fill="#16a34a" stroke="#14532d" stroke-width="2"/><path d="M-12 0H12M0 -12V12" stroke="#fff" stroke-width="8"/>`},
+ aed:{n:'Hjärtstartare',layer:'safety',w:44,h:44,draw:()=>`<rect x="-22" y="-22" width="44" height="44" rx="6" fill="#059669" stroke="#064e3b" stroke-width="2"/><path d="M0 14C-16 2 -16 -12 -7 -12C-3 -12 0 -9 0 -6C0 -9 3 -12 7 -12C16 -12 16 2 0 14Z" fill="#fff"/><path d="M2 -9L-4 1H1L-2 9L5 -2H0Z" fill="#059669"/>`},
  outlet:{n:'Eluttag',layer:'power',w:34,h:34,draw:()=>`<rect x="-17" y="-17" width="34" height="34" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="4"/><circle cx="-6" r="4" fill="#b45309"/><circle cx="6" r="4" fill="#b45309"/>`},
  text:{n:'Text',layer:'labels',w:0,h:0,props:{text:'Text',size:60,col:'#334155'},dimsFn:o=>({w:Math.max(40,String(o.props.text).length*o.props.size*.55),h:o.props.size*1.2}),draw:o=>T(0,o.props.size*.36,o.props.text,{fs:o.props.size,fw:700,fill:o.props.col})},
 };
@@ -404,7 +409,8 @@ const LIB=[
  {cat:'Träningshall',items:[{t:'platformRun',l:'Podielängd',s:'dra ut · 1,5 m/lyftare'},{t:'squatrack',l:'Squatrack',s:''},{t:'powerrack',l:'Powerrack',s:''},{t:'multirack',l:'SL-comborack',s:'bänk + ställ'},{t:'rig',l:'Rigg',s:'dra ut'},{t:'tbench',l:'Bänk',s:'fristående'},{t:'machine',l:'Maskin',s:''},{t:'ghd',l:'GHD',s:''},{t:'chinbar',l:'Chinsräcke',s:'fäster på vägg'},{t:'kbrack',l:'Kettlebells',s:''},{t:'dbrack',l:'Hantlar',s:''},{t:'sticks',l:'Pinnar',s:''},{t:'sofa',l:'Soffa',s:'dra ut'}]},
  {cat:'OWLCMS & nätverk',items:[{t:'laptop',l:'Sekreterare',s:'server · ethernet',p:{role:'secretary',conn:'ethernet'}},{t:'laptop',l:'Speaker',s:'ethernet',p:{role:'announcer',conn:'ethernet'}},{t:'laptop',l:'Tidtagare',s:'wifi',p:{role:'timekeeper',conn:'wifi'}},{t:'laptop',l:'Marshal',s:'wifi',p:{role:'marshal',conn:'wifi'}},{t:'minipc',l:'Mini PC',s:'vid skärm'},{t:'router',l:'Router',s:''},{t:'printer',l:'Skrivare',s:''},{t:'projector',l:'Projektor',s:''},{t:'tv',l:'Beslut/klocka',s:'mot lyftaren',p:{inch:50,show:'decision',clock:true,angle:70}},{t:'tv',l:'Försökstavla',s:'mot publik',p:{inch:55,show:'forsok'}},{t:'tv',l:'Resultattavla',s:'',p:{inch:85,show:'resultat'}},{t:'speaker',l:'Ner-signal',s:'högtalare',p:{purpose:'downsignal'}}]},
  {cat:'Dekor & marknadsföring',items:[{t:'backdrop',l:'Backdrop blå',s:'590 · bakom podie',p:{variant:'blå'}},{t:'backdrop',l:'Backdrop mörk',s:'590 · STF & Eleiko',p:{variant:'mörk'}},{t:'rollup',l:'Rollup',s:'85'},{t:'beachflag',l:'Beachflagga',s:''},{t:'drape',l:'Draperi',s:'290 per våd'},{t:'carpet',l:'Eventmatta blå',s:'2 m bred',p:{variant:'blå'}},{t:'carpet',l:'Eventmatta navy',s:'2 m bred',p:{variant:'navy'}}]},
- {cat:'Sjukvård & säkerhet',items:[{t:'firstaid',l:'Första hjälpen',s:'väska'},{t:'aed',l:'Hjärtstartare',s:'AED'}]},
+ {cat:'Säkerhet & utrymning',items:[{t:'extinguisher',l:'Brandsläckare',s:''},{t:'firehose',l:'Brandpost',s:'slang · på vägg'},{t:'aed',l:'Hjärtstartare',s:'AED'},{t:'firstaid',l:'Första hjälpen',s:'väska'},{tool:'door:exit',l:'Nödutgång',s:'dörr i vägg',svg:'<rect x="5" y="4" width="110" height="32" rx="4" fill="#16a34a"/><path d="M40 20H80M72 12L80 20L72 28" stroke="#fff" stroke-width="5" fill="none"/>'},{tool:'flow:evac',l:'Nödväg',s:'rita',svg:'<polyline points="5,30 50,30 70,10 105,10" fill="none" stroke="#16a34a" stroke-width="5" stroke-dasharray="12 7"/><path d="M103 3L117 10L103 17z" fill="#16a34a"/>'},{t:'exitsign',l:'Nödutgångsskylt',s:'på vägg'},{t:'assembly',l:'Återsamlingsplats',s:'utomhus'}]},
+ {cat:'Förvaring & kollin',items:[{t:'kolli',l:'Kolli',s:'välj nummer'}]},
  {cat:'Rum',rooms:['Omklädning','Invägning','Dopingkontroll','Bastu','Sjukvård','Uppvärmning','Träningshall','Förråd']},
  {cat:'Ytor',zones:['Publik','Atletzon','Coachyta','Sekretariat','Mediazon','Sponsor','Ackreditering','Kafeteria','Försäljning','Kamera','VIP']},
  {cat:'Mallar',tpl:1},
@@ -417,7 +423,7 @@ const DEF_ROLES=[
  {k:'+',n:'Tävlingsläkare / sjukvård',c:'#dc2626'},{k:'KL',n:'Klovare',c:'#65a30d'},{k:'C',n:'Coach',c:'#16a34a'},{k:'F',n:'Funktionär',c:'#a16207'},{k:'L',n:'Lyftare',c:'#b91c1c'},{k:'P',n:'Publik',c:'#0ea5e9'}];
 const DEF_FLOWS=[
  {id:'atl',n:'Atleter',c:'#2563eb'},{id:'coach',n:'Coacher',c:'#16a34a'},{id:'dom',n:'Domare',c:'#ea580c'},{id:'funk',n:'Funktionärer',c:'#ca8a04'},
- {id:'pub',n:'Publik',c:'#9333ea'},{id:'media',n:'Media',c:'#0891b2'},{id:'dop',n:'Dopingeskort',c:'#dc2626',dash:1}];
+ {id:'pub',n:'Publik',c:'#9333ea'},{id:'media',n:'Media',c:'#0891b2'},{id:'dop',n:'Dopingeskort',c:'#dc2626',dash:1},{id:'evac',n:'Nödväg / utrymning',c:'#16a34a',dash:1}];
 const DEF_ACC=[
  {id:'z1',n:'1',t:'Tävlingsyta (FOP)',c:'#dc2626'},{id:'z2',n:'2',t:'Atlet & uppvärmning',c:'#2563eb'},{id:'z3',n:'3',t:'Funktionärer & sekretariat',c:'#ca8a04'},
  {id:'z4',n:'4',t:'Media',c:'#0891b2'},{id:'z5',n:'5',t:'Dopingkontroll',c:'#7c3aed'},{id:'zP',n:'P',t:'Publik (öppen yta)',c:'#64748b'}];
@@ -436,7 +442,7 @@ function newDoc(){
  return {app:'tavlingsplanerare',ver:1,name:'Ny tävling',rev:0,plans:[newPlan('Plan A')],cur:0,
   roles:clone(DEF_ROLES),flows:clone(DEF_FLOWS),acc:clone(DEF_ACC),accRoles:clone(DEF_ACCROLES),checklist:defChecklist(),
   layers:Object.fromEntries(LAYERS.map(l=>[l[0],{v:true,l:false}])),flowVis:{},cables:DEF_CABLES(),
-  settings:{grid:50,roomStep:1,snap:true,showGrid:true,safety:50,author:''},pack:(typeof DEF_KOLLI!=='undefined'&&DEF_KOLLI)?defPack():null,rules:defRules(),stf:1,stf2:1,stf3:1,comp:{jury:true,juryN:3},sight:{th:30,people:false},templates:[],exportPresets:null,assets:{}};
+  settings:{grid:50,roomStep:1,snap:true,showGrid:true,safety:50,author:''},pack:(typeof DEF_KOLLI!=='undefined'&&DEF_KOLLI)?defPack():null,rules:defRules(),stf:1,stf2:1,stf3:1,stf4:1,comp:{jury:true,juryN:3},sight:{th:30,people:false},templates:[],exportPresets:null,assets:{}};
 }
 let doc=newDoc();
 const plan=()=>doc.plans[doc.cur];
@@ -450,7 +456,7 @@ const accOf=id=>doc.acc.find(a=>a.id===id)||{n:'?',t:'?',c:'#64748b'};
 
 function layerOf(it){
  switch(it.kind){case 'room':case 'wall':return 'rooms';case 'door':return 'doors';case 'zone':return 'zones';case 'acc':return 'acc';
-  case 'flow':return 'flows';case 'callout':return 'labels';case 'check':return 'acc';case 'cable':return 'power';case 'dim':return 'dims';case 'cmt':return 'cmts';case 'obj':return TYPES[it.type]?.layer||'furn';}
+  case 'flow':return it.ft==='evac'?'safety':'flows';case 'callout':return 'labels';case 'check':return 'acc';case 'cable':return 'power';case 'dim':return 'dims';case 'cmt':return 'cmts';case 'obj':return TYPES[it.type]?.layer||'furn';}
  return 'labels';
 }
 /* ---------- väggar: sektioner, höjd, färg, gränser ---------- */
@@ -490,6 +496,7 @@ function roomNet(r,L){
  return {net:Math.max(0,a),gross:polyArea(r.pts),kids:K};
 }
 function wallLen(w){return edgesOf(w).reduce((s,[a,b])=>s+hyp(b[0]-a[0],b[1]-a[1]),0)}
+const WALLMOUNT=new Set(['chinbar','firehose','exitsign']);
 function wallMount(o,cx,cy){const wl=findWall(cx,cy,200);if(!wl)return false;const th=wl.rot*R,n=[-Math.sin(th),Math.cos(th)],sd=((cx-wl.x)*n[0]+(cy-wl.y)*n[1])>=0?1:-1,off=wl.wall/2+dimsOf(o).h/2;o.x=Math.round((wl.x+sd*n[0]*off)*10)/10;o.y=Math.round((wl.y+sd*n[1]*off)*10)/10;o.rot=nrm(wl.rot+(sd>0?0:180));o.props.wall=wl.room;return true}
 function roomStep(){return doc.settings.roomStep||1}
 function roomEditing(){return ['room','wall','split'].includes(st.tool)||(st.drag?.h==='vtx'&&isWallish(st.drag.it||{}))}
@@ -715,12 +722,13 @@ function renderWorld(ctx){
  if(vis('acc')) for(const a of by('acc')) s+=a.kind==='acc'?rAcc(a,ctx):'';
  if(vis('cones')) for(const o of L) if(o.kind==='obj'&&(o.type==='camera'||o.type==='tv')&&vis(layerOf(o))) s+=rCone(o,o.id+(ctx.sfx||''));
  if(vis('platforms')){for(const o of by('platforms')) if(o.type==='carpet') s+=rObj(o); for(const o of by('platforms')) s+=rSafety(o);}
- for(const o of drawOrder(L.filter(o=>o.kind==='obj'&&o.type!=='carpet'&&['platforms','equip','furn','people','tech'].includes(layerOf(o))&&vis(layerOf(o)))))s+=rObj(o);
+ for(const o of drawOrder(L.filter(o=>o.kind==='obj'&&o.type!=='carpet'&&['platforms','equip','furn','people','tech','safety','store'].includes(layerOf(o))&&vis(layerOf(o)))))s+=rObj(o);
  if(vis('power')) for(const o of by('power')) s+=o.kind==='cable'?(cableVis(o.ct)?rCable(o):''):(o.type==='outlet'&&!cableVis('el')?'':rObj(o));
  if(vis('doors')) for(const d of by('doors')) s+=rDoor(d,ctx);
  if(vis('acc')) for(const a of L) if(a.kind==='check') s+=rCheck(a);
  if(vis('owl')) s+=owlSvg(pl);
  if(vis('flows')) for(const f of by('flows')) s+=rFlow(f);
+ if(vis('safety')){for(const f of by('safety')) if(f.kind==='flow') s+=rFlow(f); if(vis('doors')) for(const d of L) if(d.kind==='door'&&d.exit) s+=exitMark(d);}
  if(vis('labels')){for(const r of by('rooms')) s+=rRoomLabel(r,pl.items); for(const o of L) if(o.kind==='obj'&&o.type==='text') s+=rObj(o); for(const o of L) if(o.kind==='callout') s+=rCallout(o,pl.items);}
  if(vis('dims')){for(const r of by('rooms')) if(r.showDims) s+=rRoomDims(r); for(const d of by('dims')) s+=rDim(d);}
  if(vis('cmts')) by('cmts').forEach((c,i)=>s+=rCmt(c,i));
@@ -900,7 +908,7 @@ function dRun(o){
    PLACERING
    ========================================================= */
 function placeItems(pl,x,y){
- if(pl.type){const o=mkObj(pl.type,x,y,{props:pl.props||{},rot:nrm((pl.baseRot||0)+(pl.rot||0))});if(o.type==='chinbar')wallMount(o,x,y);if(pl.type==='role'&&!o.label&&o.props.role==='D'){}return [o]}
+ if(pl.type){const o=mkObj(pl.type,x,y,{props:pl.props||{},rot:nrm((pl.baseRot||0)+(pl.rot||0))});if(WALLMOUNT.has(o.type))wallMount(o,x,y);if(pl.type==='role'&&!o.label&&o.props.role==='D'){}return [o]}
  if(pl.room){const w=pl.w||600,h=pl.h||500;return [{id:uid(),kind:'room',name:pl.room,rk:pl.room,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],wall:20,fill:'#fff'}]}
  if(pl.zone){const w=pl.w||600,h=pl.h||400;return [{id:uid(),kind:'zone',zk:pl.zone,name:pl.zone,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]]}]}
  if(pl.tpl){const t=pl.tpl,gid=uid(),a=(pl.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),R2=(px,py)=>[px*ca-py*sa+x,px*sa+py*ca+y];return t.items.map(it=>{const c=clone(it);c.id=uid();c.sid=c.id;if(c.kind==='obj'){[c.x,c.y]=R2(c.x,c.y);c.rot=nrm((c.rot||0)+(pl.rot||0));c.groupId=t.items.length>1?gid:undefined}else if(c.pts)c.pts=c.pts.map(p=>R2(p[0],p[1]));return c})}
@@ -914,6 +922,7 @@ function doPlace(x,y){
 }
 function setTool(t,opt){
  if(st.draft&&t!==st.tool) finishDraft(true);
+ st.doorExit=false;
  st.tool=t;st.place=t==='place'?opt:null;if(['room','zone','acc','flow','cable','place','door','measure','calib','callout','wall','split'].includes(t))st.rtab='props';st.draft=null;st.calib=t==='calib'?{pts:[]}:null;st.typeBuf='';
  cv.classList.toggle('pan',t==='pan');cv.classList.toggle('cross',!['select','pan'].includes(t));
  renderLeft();renderRight();renderCanvas();
@@ -946,7 +955,7 @@ svg.addEventListener('pointerdown',e=>{
  if(t==='callout'){calloutDown(e,w);return}
  if(t==='door'){const wl=findWall(w[0],w[1],30/st.view.z+60);if(!wl){toast('Klicka på en vägg för att placera dörren');return}
   const n=items().filter(i=>i.kind==='door').length+1;
-  const d={id:uid(),kind:'door',x:wl.x,y:wl.y,rot:wl.rot,w:100,wall:wl.wall,room:wl.room,lock:false,exit:false,label:'Dörr '+n,key:''};
+  const d={id:uid(),kind:'door',x:wl.x,y:wl.y,rot:wl.rot,w:st.doorExit?120:100,wall:wl.wall,room:wl.room,lock:false,exit:!!st.doorExit,label:st.doorExit?'Nödutgång '+(items().filter(i=>i.kind==='door'&&i.exit).length+1):'Dörr '+n,key:''};
   items().push(d);st.sel=new Set([d.id]);commit();renderAll();return}
  if(t==='measure'){const p=snapPt(w,e,st.draft?.a);if(!st.draft){st.draft={a:p}}else{items().push({id:uid(),kind:'dim',a:st.draft.a,b:p,off:0});st.draft=null;commit();}renderCanvas();return}
  if(t==='text'){const p=snapPt(w,e);const o=mkObj('text',p[0],p[1]);items().push(o);st.sel=new Set([o.id]);st.rtab='props';setTool('select');commit();renderAll();setTimeout(()=>{const f=document.querySelector('[data-f="props.text"]');f&&(f.focus(),f.select())},30);return}
@@ -1004,7 +1013,7 @@ svg.addEventListener('pointermove',e=>{
   if(GS.gx!=null)dx=GS.gx;if(GS.gy!=null)dy=GS.gy;
   if(e.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0}
   for(const {it,o} of d.list) moveItem(it,o,dx,dy);
-  if(d.list.length===1&&d.list[0].it.type==='chinbar'&&!e.altKey)wallMount(d.list[0].it,d.list[0].it.x,d.list[0].it.y);
+  if(d.list.length===1&&WALLMOUNT.has(d.list[0].it.type)&&!e.altKey)wallMount(d.list[0].it,d.list[0].it.x,d.list[0].it.y);
   if(d.list.length===1&&d.list[0].it.kind==='door'){const it=d.list[0].it,wl=findWall(d.list[0].o.x+w[0]-d.w0[0],d.list[0].o.y+w[1]-d.w0[1],250);if(wl){it.x=wl.x;it.y=wl.y;it.rot=wl.rot;it.room=wl.room;it.wall=wl.wall}}
   renderCanvas();return;
  }
@@ -1071,7 +1080,7 @@ function moveItem(it,o,dx,dy){
  if(it.bp) it.bp=[o.bp[0]+dx,o.bp[1]+dy];
  if(it.kind==='dim'){it.a=[o.a[0]+dx,o.a[1]+dy];it.b=[o.b[0]+dx,o.b[1]+dy]}
  if(isWallish(it)){ // dörrar och chinsräcken följer med väggen
-  for(const dr of items().filter(i=>(i.kind==='door'&&i.room===it.id||i.type==='chinbar'&&i.props?.wall===it.id)&&!st.sel.has(i.id))){dr._o=dr._o||{x:dr.x,y:dr.y};dr.x=dr._o.x+dx;dr.y=dr._o.y+dy}
+  for(const dr of items().filter(i=>(i.kind==='door'&&i.room===it.id||WALLMOUNT.has(i.type)&&i.props?.wall===it.id)&&!st.sel.has(i.id))){dr._o=dr._o||{x:dr.x,y:dr.y};dr.x=dr._o.x+dx;dr.y=dr._o.y+dy}
  }
 }
 function clearDoorTmp(){for(const d of items())delete d._o}
@@ -1231,7 +1240,7 @@ function renderLeft(){
   let tiles=[];
   if(g.items) g.items.forEach((it,ii)=>{if(q&&!(it.l+' '+TYPES[it.t||'text']?.n).toLowerCase().includes(q))return;
    const key=it.tool?'tool:'+it.tool:`t:${ci}/${ii}`;
-   tiles.push(`<div class="tile ${sel(key)}" draggable="${!it.tool}" data-key="${key}" title="${esc(it.l)}">${it.tool?`<svg viewBox="0 0 120 40"><polyline points="5,30 50,30 70,10 115,10" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="12 7"/></svg>`:objPreview(it.t,it.p)}${esc(it.l)}${it.s?`<small>${esc(it.s)}</small>`:''}</div>`)});
+   tiles.push(`<div class="tile ${sel(key)}" draggable="${!it.tool}" data-key="${key}" title="${esc(it.l)}">${it.tool?`<svg viewBox="0 0 120 40">${it.svg||'<polyline points="5,30 50,30 70,10 115,10" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="12 7"/>'}</svg>`:objPreview(it.t,it.p)}${esc(it.l)}${it.s?`<small>${esc(it.s)}</small>`:''}</div>`)});
   if(g.roles) doc.roles.forEach(r=>{if(q&&!r.n.toLowerCase().includes(q))return;const key='role:'+r.k;
    tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}" title="${esc(r.n)}">${tilePreview(dRole(r.k,r.c),'-48 -48 120 96')}${esc(r.n.split(' / ')[0].replace('Tävlingssekreterare','Sekreterare').replace('Teknisk kontrollant','Tekn. kontr.').replace('Tävlingsläkare','Läkare').replace('Tävlingsledare','Tävl.ledare'))}</div>`)});
   if(g.roles&&!q) tiles.push(`<div class="tile" data-act="newrole">${tilePreview('<circle r="40" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="12 8"/><path d="M-16 0H16M0 -16V16" stroke="#94a3b8" stroke-width="8"/>','-50 -50 100 100')}Egen roll<small>+ skapa</small></div>`);
@@ -1257,7 +1266,7 @@ $('#left').addEventListener('click',e=>{
  const c=e.target.closest('[data-cat]');if(c){const k=c.dataset.cat;st.libOpen[k]=st.libOpen[k]===false;renderLeft();return}
  if(e.target.closest('[data-act="newrole"]')){newRoleDialog();return}
  const t=e.target.closest('[data-key]');if(t){const k=t.dataset.key;
-  if(k.startsWith('tool:')){setTool(k.slice(5));return}
+  if(k.startsWith('tool:')){const [,tl,ar]=k.split(':');setTool(tl);if(tl==='door'){st.doorExit=ar==='exit';renderAll()}if(tl==='flow'&&ar){st.flowType=ar;renderAll()}return}
   if(st.tool==='place'&&st.placeKey===k){setTool('select');return}
   const pl=libPlaceFromKey(k);if(pl){st.placeKey=k;setTool('place',pl)}}
 });
@@ -1323,7 +1332,8 @@ function toolPanel(){
   if(t==='cable') h+=`<div class="h">Kabeltyp (underlager)</div>`+doc.cables.map(c=>`<div class="layer" style="cursor:pointer;${st.cableType===c.id?'background:#eff6ff;border-radius:6px':''}" data-pickcable="${c.id}"><svg width="34" height="10" style="width:34px"><line x1="4" y1="5" x2="30" y2="5" stroke="${c.c}" stroke-width="4" ${c.solid?'':'stroke-dasharray="7 4"'}/><circle cx="4" cy="5" r="3.5" fill="${c.c}"/><circle cx="30" cy="5" r="3.5" fill="${c.c}"/></svg><span class="n">${esc(c.n)}</span>${st.cableType===c.id?'✓':''}</div>`).join('')+`<div class="note">Fler kabeltyper skapar du under fliken <b>Lager</b>, under El &amp; kablar.</div>`;
   h+=`<div class="note">Klicka punkter längs vägen. <b>Dubbelklicka</b> eller <b>Enter</b> för att avsluta.${t==='flow'?' Pilen hamnar i sista punkten.':''}</div></div>`;return h;
  }
- const tips={callout:'Klicka först på det som ska pekas ut (ett objekt eller en punkt) och sedan där texten ska stå.',door:'Klicka på en vägg för att sätta in en dörr. Den lägger sig automatiskt längs väggen.',measure:'Klicka två punkter för att mäta. Måttet sparas i lagret Mått.',text:'Klicka där texten ska stå.',cmt:'Klicka där kommentaren ska sitta.',calib:'Klicka två punkter på bakgrundsritningen vars verkliga avstånd du vet.',pan:'Dra för att panorera. Hjulet zoomar.'};
+ const tips={callout:'Klicka först på det som ska pekas ut (ett objekt eller en punkt) och sedan där texten ska stå.',door:'Klicka på en vägg för att sätta in en dörr. Den lägger sig automatiskt längs väggen.',doorExit:'Klicka på en vägg för att sätta in en nödutgång. Den blir en dörr markerad som nödutgång och får en grön skylt i lagret Säkerhet & utrymning. Rita sedan nödvägar dit med verktyget Nödväg.',measure:'Klicka två punkter för att mäta. Måttet sparas i lagret Mått.',text:'Klicka där texten ska stå.',cmt:'Klicka där kommentaren ska sitta.',calib:'Klicka två punkter på bakgrundsritningen vars verkliga avstånd du vet.',pan:'Dra för att panorera. Hjulet zoomar.'};
+ if(t==='door'&&st.doorExit) return `<div class="sec"><div style="font-weight:700;font-size:14px">Nödutgång</div><div class="note">${tips.doorExit}</div></div>`;
  if(tips[t]) return `<div class="sec"><div style="font-weight:700;font-size:14px">${TOOLS.find(x=>x[0]===t)?.[1]||'Kalibrera'}</div><div class="note">${tips[t]}</div></div>`;
  return '';
 }
@@ -1420,6 +1430,10 @@ function tagsRow(it){return `<div class="row" style="align-items:flex-start"><sp
 function typeProps(it){
  const p=it.props;let h='';
  switch(it.type){
+  case 'kolli':{const k=kolliOf(p.no),R=doc.pack?packSolve():null,need=R&&k&&R.chosen.some(c=>c.no===k.no);
+   h+=`<div class="h" style="margin-top:0">Kolli från SM-kittet</div>${doc.pack?F.sel('Kolli','props.no',p.no??'',[['','– välj kolli –'],...doc.pack.kollis.map(c=>[c.no,`${c.no}${c.mark?' · '+c.mark:''}${c.L&&c.B?' · '+fmt(c.L)+'×'+fmt(c.B):''}`])]):'<div class="muted">Ingen kollilista finns.</div>'}
+   ${k?`<div class="note">${esc(kolliLine(k))}<br>${k.rows.slice(0,4).map(r=>esc(r[2]+' × '+r[1])).join('<br>')}${k.rows.length>4?`<br>+ ${k.rows.length-4} rader till`:''}<br><b>${need?'Behövs enligt planen och ska beställas.':'Behövs inte enligt planen.'}</b></div>`:'<div class="note">Välj vilket kolli lådan är. Måtten hämtas då från kollilistan.</div>'}`;break}
+  case 'extinguisher':case 'firehose':case 'exitsign':case 'assembly':case 'aed':case 'firstaid':h+=`<div class="h" style="margin-top:0">${esc(TYPES[it.type].n)}</div><div class="note">Ligger i lagret <b>Säkerhet & utrymning</b> och kontrolleras under fliken Kontroller.${WALLMOUNT.has(it.type)?' Fäster mot närmaste vägg (håll Alt när du flyttar för att lossa).':''}</div>`;break;
   case 'chinbar':h+=`<div class="h" style="margin-top:0">Chinsräcke</div>${F.num('Monteringshöjd','props.mount',p.mount??230,'cm')}<div class="note">${p.wall&&byId(p.wall)?'Sitter på väggen i <b>'+esc(byId(p.wall).name||'rummet')+'</b>. ':'Sitter inte på någon vägg. '}Räcket fäster mot närmaste vägg när du placerar eller flyttar det. Håll <b>Alt</b> när du flyttar för att lossa det.</div>`;break;
   case 'camera':{const fov=camFov(p),dist=hyp(1360-it.x,660-it.y);
    h+=`<div class="h" style="margin-top:0">Objektiv & synfält</div>${F.sel('Sensor','props.sensor',p.sensor,[[36,'Full frame (36 mm)'],[23.5,'APS-C / Super35 (23,5 mm)'],[17.3,'Micro 4/3 (17,3 mm)'],[9.6,'2/3" broadcast (9,6 mm)'],[6.4,'1/2" (6,4 mm)']])}
@@ -1494,7 +1508,7 @@ function applyField(f,el,final){
   if(f==='x'||f==='y'){if(it.kind==='obj'||it.kind==='door'){it[f]=+v}continue}
   if(f.startsWith('props.c.')){it.props.c=it.props.c||{};it.props.c[f.slice(8)]=Math.max(0,+v||0);continue}
   if(f==='props.sensor'||f==='props.range'&&v===''&&it.type==='tv'){setP(it,f,v===''?0:+v);continue}
-  setP(it,f,v);
+  setP(it,f,v);if(it.type==='kolli'&&f==='props.no')syncKolli(it);
   if(f==='rk'&&it.kind==='room'&&ROOMKINDS.includes(v)&&(!it.name||ROOMKINDS.includes(it.name)||it.name==='Rum'))it.name=v;
   if(f==='zk'&&it.kind==='zone'){if(!it.name||ZCOL[it.name])it.name=v;delete it.c}
   if(f==='fs'&&v==='')delete it.fs;
@@ -1513,6 +1527,7 @@ $('#rbody').addEventListener('click',e=>{
  const a2=t.closest('[data-act2]');if(a2){const a=a2.dataset.act2;
   if(a==='addseg'){const L=+$('#segL').value,A=$('#segA').value;if(L>0){if(st.draft.pts.length>=2)addSegment(L,+A);else addSegment(L,null,+A)}setTimeout(()=>$('#segL')?.focus(),20)}
   if(a==='renumwarm'){renumberWarm();return}
+  if(a==='placekollis'){placeKollis(missingKollis());return}
   if(a==='splitroom'){setTool('split');return}
   if(a==='wrot90'){const L=[...st.sel].map(byId).filter(Boolean);for(const w of L)if(w.kind==='wall'){const bb=bboxOf([w]),c=[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2];rotateItem(w,clone(w),c,90)}commit();renderAll();return}
   if(a==='closedraft')finishDraft();if(a==='canceldraft')finishDraft(true);return}
@@ -1680,7 +1695,7 @@ function inventory(pl){
  try{for(const [k,v] of owlCables(pl))add('OWLCMS-kablar',k,v,'owlcable')}catch(e){}
  {const rc=L.filter(i=>i.type==='refctl');if(rc.length){const by={};rc.forEach(r=>{const k=REFSYS[r.props.sys]||'Övrigt';by[k]=(by[k]||0)+1});add('Teknik & el','Domarkontroller ('+Object.entries(by).map(([k,v])=>`${v}× ${k.toLowerCase()}`).join(', ')+')',rc.length,'refctl')}}
  for(const t of ['backdrop','rollup','beachflag','drape','carpet']) if(cnt(t)) add('Dekor & marknadsföring',TYPES[t].n,cnt(t),t);
- for(const t of ['firstaid','aed']) if(cnt(t)) add('Sjukvård & säkerhet',TYPES[t].n,cnt(t),t);
+ for(const t of ['firstaid','aed','extinguisher','firehose','exitsign']) if(cnt(t)) add('Sjukvård & säkerhet',TYPES[t].n,cnt(t),t);
  const tvs=L.filter(i=>i.type==='tv');if(tvs.length){const by={};tvs.forEach(t=>by[t.props.inch]=(by[t.props.inch]||0)+1);rows.at(-1)&&rows.find(r=>r.key==='tv')&&(rows.find(r=>r.key==='tv').n+=' ('+Object.entries(by).map(([k,v])=>`${v}× ${k}"`).join(', ')+')')}
  for(const ct of doc.cables){const cab=L.filter(i=>i.kind==='cable'&&cableOf(i.ct).id===ct.id).reduce((s,c)=>{let l=0;for(let i=1;i<c.pts.length;i++)l+=hyp(c.pts[i][0]-c.pts[i-1][0],c.pts[i][1]-c.pts[i-1][1]);return s+Math.ceil(l/100*1.15+1)},0);if(cab) add('Teknik & el',`Kabel: ${ct.n} (inkl. 15 % marginal)`,cab,'cable','m')}
  const roles={};L.filter(i=>i.type==='role').forEach(i=>roles[i.props.role]=(roles[i.props.role]||0)+1);
@@ -1855,7 +1870,8 @@ $('#fImport').addEventListener('change',async e=>{
   doc.cur=doc.plans.length-n;st.sel.clear();commit();renderAll();toast(n+' plan'+(n>1?'er':'')+' importerade som nya flikar');
  }catch(err){alert('Kunde inte importera filen. Är det en sparad tävlingsplan (.json)?')}
 });
-function migrate(d){for(const r of [{k:'L',n:'Lyftare',c:'#b91c1c'},{k:'P',n:'Publik',c:'#0ea5e9'}])if(d.roles&&!d.roles.some(x=>x.k===r.k))d.roles.push(r);
+function migrate(d){if(!d.stf4){if(d.flows&&!d.flows.some(f=>f.id==='evac'))d.flows.push({id:'evac',n:'Nödväg / utrymning',c:'#16a34a',dash:1});if(d.rules){for(const r of newRules())if(!d.rules.some(x=>x.type===r.type))d.rules.push(r)}d.stf4=1}
+ for(const r of [{k:'L',n:'Lyftare',c:'#b91c1c'},{k:'P',n:'Publik',c:'#0ea5e9'}])if(d.roles&&!d.roles.some(x=>x.k===r.k))d.roles.push(r);
  if(!d.stf3){for(const pl of d.plans||[])for(const i of pl.items||[])if(i.type==='compPlat'&&!(i.props?.safety>0)){i.props=i.props||{};i.props.safety=100}d.stf3=1}
  if(!d.stf2&&d.checklist){for(const c of d.checklist)if(c.match?.type==='role'&&c.match.role==='KL'&&c.need===4)c.need=5;if(!d.checklist.some(c=>c.match?.type==='refctl'))d.checklist.push({id:uid(),grp:'Tävlingsutrustning',match:{kind:'obj',type:'refctl'},need:4,label:'Domarkontroller (3 domare + jury)'})}d.stf2=1;
  if(!d.stf){d.checklist=d.checklist||defChecklist().filter(c=>!c.stfx);if(!d.rules)d.rules=defRules().filter(r=>!r.stf);stfMigrate(d)}const n=newDoc();for(const k in n)if(d[k]===undefined)d[k]=n[k];for(const l of LAYERS)if(!d.layers[l[0]])d.layers[l[0]]={v:true,l:false};d.assets=d.assets||{};d.settings=Object.assign(n.settings,d.settings);d.cur=Math.min(d.cur||0,d.plans.length-1);for(const p of d.plans)for(const i of p.items)if(!i.sid)i.sid=i.id;return d}
@@ -1899,7 +1915,7 @@ const BUILTIN_PRESETS=[
  {id:'p-all',n:'Översikt',layers:['rooms','doors','zones','platforms','equip','furn','people','tech','flows','labels']},
  {id:'p-tv',n:'TV-produktion',layers:['rooms','doors','platforms','tech','cones','power','labels']},
  {id:'p-build',n:'Uppbyggnad',layers:['rooms','doors','platforms','equip','furn','power','dims','labels']},
- {id:'p-safe',n:'Säkerhet & utrymning',layers:['rooms','doors','zones','flows','labels']},
+ {id:'p-safe',n:'Säkerhet & utrymning',layers:['rooms','doors','safety','labels']},
  {id:'p-acc',n:'Ackreditering',layers:['rooms','doors','acc','labels']},
  {id:'p-staff',n:'Bemanning',layers:['rooms','doors','platforms','people','furn','labels']}];
 function allPresets(){return [...BUILTIN_PRESETS,...(doc.exportPresets||[])]}
@@ -2093,6 +2109,7 @@ function objH(o,L){
  const p=o.props||{};
  if(o.type==='role')return isSeated(o)?130:175;
  if(o.type==='tv')return tvDims(p).sh;
+ if(o.type==='kolli')return p.height??(kolliOf(p.no)?.H||80);
  if(o.type==='stairs'){if(p.height!=null)return p.height;const pd=(L||items()).filter(i=>i.type==='podium').sort((a,b)=>hyp(a.x-o.x,a.y-o.y)-hyp(b.x-o.x,b.y-o.y))[0];return pd?objH(pd,L):50}
  return p.height??HDEF[o.type]??50;
 }
@@ -2159,12 +2176,15 @@ function defRules(){return [...stfRules(),
  {id:uid(),type:'sight',roles:['T','SP','TK','TS'],n:'Tidtagare, speaker, tekn. kontrollant och sekreterare ser plattformen',on:true},
  {id:uid(),type:'cam',n:'Kamerorna har plattformen i bild',on:true},
  {id:uid(),type:'seatC',n:'Publikens sikt mot plattformen (C-värde)',min:6,pct:90,on:true},
- {id:uid(),type:'seatScreen',n:'Publiken kan läsa en storbildsskärm',pct:90,on:true}];}
+ {id:uid(),type:'seatScreen',n:'Publiken kan läsa en storbildsskärm',pct:90,on:true},...newRules()];}
+function newRules(){return [{id:uid(),type:'safety',n:'Nödutgångar, nödvägar och säkerhetsutrustning',on:true},{id:uid(),type:'kolliStore',n:'Kollin som beställs har en förvaringsplats',on:true}]}
 function evalRules(){
  const L=items(),tp=platformTarget(L),out=[],sc=sightCtx(L);
  for(const r of doc.rules||[]){
   const res={r,status:'na',text:'',lines:[],ids:[],det:[],polys:[]};out.push(res);
   if(!r.on){res.status='off';res.text='Avstängd';continue}
+  if(r.type==='safety'){evalSafety(res,L);continue}
+  if(r.type==='kolliStore'){evalKolli(res,L);continue}
   if(!tp&&r.type!=='seatScreen'){res.text='Ingen tävlingsplattform i planen';continue}
   const T0=tp?targetPt(tp,L):null;
   if(r.type.startsWith('stf_')){evalSTF(r,res,L);continue}
@@ -2269,7 +2289,7 @@ function rotateItem(it,o,c,a){
 function groupRotList(){
  const L=[...st.sel].map(byId).filter(i=>i&&!i.locked&&!doc.layers[layerOf(i)]?.l);
  const rooms=new Set(L.filter(isWallish).map(i=>i.id));
- for(const d of items())if((d.kind==='door'&&rooms.has(d.room)||d.type==='chinbar'&&rooms.has(d.props?.wall))&&!st.sel.has(d.id))L.push(d);
+ for(const d of items())if((d.kind==='door'&&rooms.has(d.room)||WALLMOUNT.has(d.type)&&rooms.has(d.props?.wall))&&!st.sel.has(d.id))L.push(d);
  return L;
 }
 function rotateSel(a){const L=groupRotList();if(!L.length)return;const bb=bboxOf(L),c=[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2];for(const it of L)rotateItem(it,clone(it),c,a);commit();renderAll()}
@@ -2386,6 +2406,45 @@ function objsPanel(){
 /* =========================================================
    KONTROLLER (SIKT & AVSTÅND)
    ========================================================= */
+function evalSafety(res,L){
+ const cnt=t=>L.filter(i=>i.type===t).length,ex=L.filter(d=>d.kind==='door'&&d.exit),ev=L.filter(f=>f.kind==='flow'&&f.ft==='evac'),add=(ok,t,sev)=>res.det.push({ok,t,sev});
+ add(ex.length>0,ex.length?`${ex.length} ${ex.length>1?'nödutgångar':'nödutgång'}`:'Ingen dörr är markerad som nödutgång');
+ if(!ev.length)add(false,'Inga nödvägar ritade','bör');
+ ev.forEach((f,i)=>{const e=f.pts.at(-1),ok=ex.some(d=>hyp(d.x-e[0],d.y-e[1])<=200);add(ok,`Nödväg ${i+1}: `+(ok?'leder till en nödutgång':'slutar inte vid en nödutgång'))});
+ for(const [t,n,nn] of [['extinguisher','brandsläckare','Ingen brandsläckare'],['aed','hjärtstartare','Ingen hjärtstartare'],['firstaid','första hjälpen','Ingen första hjälpen-utrustning']]){const c=cnt(t);add(c>0,c?`${c} ${n}`:nn+' utplacerad','bör')}
+ const fe=L.filter(i=>i.type==='extinguisher');if(fe.length)for(const rm of L.filter(i=>i.kind==='room')){const c=centroid(rm.pts),d=Math.min(...fe.map(o=>hyp(o.x-c[0],o.y-c[1])));if(d>2500)add(false,`${rm.name||'Rum'}: mer än 25 m till närmaste brandsläckare`,'bör')}
+ res.ids=L.filter(i=>layerOf(i)==='safety'||i.kind==='door'&&i.exit).map(i=>i.id);
+ const hard=res.det.some(d=>!d.ok&&d.sev!=='bör'),soft=res.det.some(d=>!d.ok);res.det.sort((a,b)=>a.ok-b.ok);
+ res.status=hard?'bad':soft?'warn':'ok';res.text=hard?'Brister i utrymningen':soft?'Utrymningen är ritad, men något rekommenderat saknas':'Nödutgångar, nödvägar och säkerhetsutrustning finns';
+}
+function evalKolli(res,L){
+ if(!doc.pack){res.text='Ingen kollilista';return}
+ const R=packSolve({items:L}),P=L.filter(i=>i.type==='kolli');
+ if(!R.chosen.length){res.status='ok';res.text='Planen kräver inga kollin';return}
+ let miss=0;const need=new Set(R.chosen.map(k=>String(k.no)));
+ for(const k of R.chosen){const o=P.find(i=>String(i.props.no)===String(k.no)),nm=`Kolli ${k.no}${k.mark?' ('+k.mark+')':''}`;
+  if(o){res.ids.push(o.id);const rm=L.filter(q=>q.kind==='room'&&inPoly(o.x,o.y,q.pts)).sort((a,b)=>polyArea(a.pts)-polyArea(b.pts))[0];res.det.push({ok:true,t:`${nm}: ${rm?'förvaras i '+(rm.name||'rummet'):'placerat utanför rummen'}`})}
+  else{miss++;res.det.push({ok:false,t:`${nm} saknar förvaringsplats`})}}
+ for(const o of P)if(!need.has(String(o.props.no)))res.det.push({ok:false,sev:'bör',t:`Kolli ${o.props.no||'?'} är utlagt men behövs inte enligt planen`});
+ res.det.sort((a,b)=>a.ok-b.ok);res.status=miss?'bad':res.det.some(d=>!d.ok)?'warn':'ok';
+ res.text=`${R.chosen.length-miss} av ${R.chosen.length} kollin som ska beställas har en förvaringsplats`;res.act=miss?'placekollis':'';
+}
+function kolliOf(no){return no==null||no===''?null:(doc.pack?.kollis||[]).find(k=>String(k.no)===String(no))||null}
+function syncKolli(o){const k=kolliOf(o.props.no);if(k&&k.L&&k.B){o.w=k.L;o.h=k.B}}
+function missingKollis(){if(!doc.pack)return [];const R=packSolve(),placed=new Set(items().filter(i=>i.type==='kolli').map(i=>String(i.props.no)));return R.chosen.filter(k=>!placed.has(String(k.no)))}
+function placeKollis(list){
+ if(!list.length){toast('Alla kollin som behövs har redan en förvaringsplats');return}
+ const L=items(),sr=L.filter(r=>r.kind==='room'&&(r.rk==='Förråd'||/förråd/i.test(r.name||''))).sort((a,b)=>polyArea(b.pts)-polyArea(a.pts))[0];
+ let x0,y0,maxW;
+ if(sr){const bb=bboxOf([sr]),wt=(sr.wall||20)/2+20;x0=bb.x0+wt;y0=bb.y0+wt;maxW=Math.max(300,bb.x1-bb.x0-2*wt)}
+ else{const bb=bboxOf(L.filter(i=>i.kind==='room'))||bboxOf(L)||{x0:0,y0:0,x1:0,y1:0};x0=bb.x1+300;y0=bb.y0;maxW=900}
+ let x=x0,y=y0,rowH=0;const out=[];
+ for(const k of list){const w=k.L||120,h=k.B||80;if(x>x0&&x+w>x0+maxW){x=x0;y+=rowH+20;rowH=0}const o=mkObj('kolli',x+w/2,y+h/2,{props:{no:k.no}});o.w=w;o.h=h;out.push(o);x+=w+20;rowH=Math.max(rowH,h)}
+ L.push(...out);st.sel=new Set(out.map(o=>o.id));commit();renderAll();
+ toast(`${out.length} kollin utlagda ${sr?'i '+(sr.name||'förrådet'):'till höger om lokalen'}. Dra dem dit de ska förvaras.`);
+}
+function exitMark(d){const c=Math.cos(d.rot*R),sn=Math.sin(d.rot*R),side=d.flip?1:-1,o=((d.wall||20)/2+34)*side,x=d.x-sn*o,y=d.y+c*o;
+ return `<g transform="translate(${x} ${y})" pointer-events="none"><rect x="-34" y="-17" width="68" height="34" rx="4" fill="#16a34a" stroke="#fff" stroke-width="3"/><circle cx="-6" cy="-9" r="4" fill="#fff"/><path d="M-7 -4L-12 6M-7 -4L-3 4L-9 12M-3 4L4 10M-10 0L-1 -2L4 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 0H26M20 -6L26 0L20 6" stroke="#fff" stroke-width="3.5" fill="none"/></g>`}
 function rulesPanel(){
  const res=evalRules(),S=doc.sight||(doc.sight={th:30,people:false}),tp=platformTarget();
  const ic=s=>s==='ok'?'<span class="st-ok">✓</span>':s==='bad'?'<span class="st-bad">✕</span>':s==='warn'?'<span class="st-mid">!</span>':'<span class="muted">–</span>';
@@ -2406,6 +2465,7 @@ function rulesPanel(){
   <div style="font-size:11px;color:#475569;margin:2px 0 0 16px">${r.ref?`<span class="chip" style="background:#f1f5f9;color:#475569;margin:0 4px 0 0">${esc(r.ref)}${r.lvl?' · '+r.lvl:''}</span>`:''}${esc(x.text)}</div>`;
   if(x.det.length)h+=`<div style="font-size:10.5px;margin:4px 0 0 16px;line-height:1.5">${x.det.slice(0,10).map(d=>`<div style="color:${d.ok?'#15803d':d.sev==='bör'?'#b45309':'#b91c1c'}">${d.ok?'✓':d.sev==='bör'?'!':'✕'} ${esc(d.t)}</div>`).join('')}${x.det.length>10?`<div class="muted">+ ${x.det.length-10} till</div>`:''}</div>`;
   if(r.note)h+=`<div class="muted" style="font-size:10.5px;margin:3px 0 0 16px">${esc(r.note)}</div>`;
+  if(x.act==='placekollis')h+=`<div class="brow" style="margin-left:16px"><button class="b2 pri" data-act2="placekollis">Lägg ut saknade kollin</button></div>`;
   if(st.ruleEdit===r.id){
    h+=`<div style="margin-top:6px"><div class="row"><span class="lbl">Namn</span><input class="in" data-rule="${r.id}:n" value="${esc(r.n)}"></div>`+
    (r.type==='sight'||r.type==='dist'?`<div class="row"><span class="lbl">Roller</span><input class="in" data-rule="${r.id}:roles" value="${esc((r.roles||[]).join(', '))}" title="Förkortningar: ${esc(doc.roles.map(x=>x.k+' = '+x.n).join(', '))}"></div><div class="muted" style="font-size:10.5px;margin-left:98px">${doc.roles.map(x=>esc(x.k)).join(', ')}</div>`:'')+
@@ -2661,6 +2721,13 @@ function build3D(){
    case 'rig':{g=grp(o,base);const n=Math.max(2,Math.round(d.w/120)+1);for(let i=0;i<n;i++){const x=-d.w/2+6+i*(d.w-12)/(n-1);for(const z of [-d.h/2+6,d.h/2-6])add(g,box(10,250,10),'#334155',x,125,z)}for(const z of [-d.h/2+6,d.h/2-6])add(g,box(d.w,8,8),'#334155',0,246,z);for(let i=0;i<n;i++){const x=-d.w/2+6+i*(d.w-12)/(n-1);add(g,box(8,8,d.h),'#334155',x,246,0)}break}
    case 'tbench':g=grp(o,base);add(g,box(130,8,30),'#1f2937',0,44,0);add(g,box(10,40,30),'#475569',-50,20,0);add(g,box(10,40,30),'#475569',50,20,0);break;
    case 'machine':g=grp(o,base);add(g,box(d.w,150,d.h),'#94a3b8',0,75,0,.85);break;
+   case 'kolli':{g=grp(o,base);add(g,box(d.w,h,d.h),'#c8a26b',0,h/2,0);add(g,box(d.w+.6,6,d.h+.6),'#78350f',0,h-4,0);break}
+   case 'extinguisher':g=grp(o,base);cyl(g,8,8,52,'#dc2626',0,26,0);add(g,box(6,8,6),'#111827',0,56,0);break;
+   case 'firehose':g=grp(o,0);add(g,box(d.w,70,d.h),'#dc2626',0,125,0);break;
+   case 'exitsign':g=grp(o,0);add(g,box(d.w,18,d.h),'#16a34a',0,225,0);break;
+   case 'assembly':g=grp(o,base);add(g,box(d.w,1,d.h),'#16a34a',0,.5,0);break;
+   case 'aed':g=grp(o,base);add(g,box(d.w,40,d.h),'#059669',0,130,0);break;
+   case 'firstaid':g=grp(o,base);add(g,box(d.w,30,d.h),'#16a34a',0,15,0);break;
    case 'chinbar':{g=grp(o,0);const mo=p.mount??230,S='#334155';for(const sx of [-1,1]){const x=sx*(d.w/2-14);add(g,box(18,34,4),S,x,mo-6,-d.h/2+2);add(g,box(6,6,d.h-6),'#475569',x,mo,-3)}cyl(g,1.6,1.6,d.w,'#18181b',0,mo,d.h/2-8,1);break}
    case 'ghd':{g=grp(o,base);const S='#18181b',sx=d.w/180,sz=d.h/80;g.scale.set(sx,1,sz);
      add(g,box(160,7,7),S,0,3.5,0);add(g,box(7,7,70),S,78,3.5,0);add(g,box(7,7,70),S,-78,3.5,0);
@@ -3095,6 +3162,7 @@ function kolliPanel(){
   <div class="b2" style="text-align:left"><div class="muted" style="font-size:10px">Volym</div><b>${fmt(R.vol,1)} m³</b></div>
   <div class="b2" style="text-align:left;grid-column:span 2"><div class="muted" style="font-size:10px">Förvaring av emballage under tävlingen</div><b>${fmt(R.area,1)} m² golvyta</b> <span class="muted">· med ${m} % gångmarginal ${fmt(R.area*(1+m/100),1)} m²</span></div></div>
  ${R.missingDims.length?`<div class="note" style="background:#fffbeb">Mått saknas för kolli ${R.missingDims.join(', ')} – ytan är för låg. Fyll i under Redigera kollilista.</div>`:''}${R.missingW.length?`<div class="note" style="background:#fffbeb">Vikt saknas för kolli ${R.missingW.join(', ')}.</div>`:''}
+ ${(()=>{const pl=R.chosen.length-missingKollis().length;return `<div class="note" style="${pl<R.chosen.length?'background:#fffbeb':''}"><b>Förvaring i lokalen:</b> ${pl} av ${R.chosen.length} kollin har en plats i ritningen.${pl<R.chosen.length?' <span class="lnk" data-act2="placekollis">Lägg ut saknade kollin</span>':''}</div>`})()}
  <div class="brow"><button class="b2 pri" data-pk="copynums">Kopiera beställning</button><button class="b2" data-pk="copyorder">Med detaljer</button><button class="b2" data-pk="copyunused">Ej använt</button></div><div class="muted" style="font-size:10.5px;margin-top:4px">Beställning: ${esc(packOrderNumbers(R))}</div><div class="brow" style="display:none"></div>
  <div class="brow"><button class="b2" data-pk="edit">Redigera kollilista</button><button class="b2" data-pk="links">Behov & koppling</button></div></div>`;
  if(R.short.length)h+=`<div class="sec" style="background:#fef2f2"><div class="h" style="margin-top:0;color:#b91c1c">Brist – räcker inte</div>${R.short.map(s=>`<div style="font-size:11px;margin:3px 0"><b>${esc(s.a.desc)}</b><br><span class="muted">behövs ${s.need} · i valda kollin ${s.have===Infinity?'?':s.have} · i alla kollin ${s.total===Infinity?'?':s.total}</span></div>`).join('')}</div>`;
