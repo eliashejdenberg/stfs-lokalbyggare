@@ -134,6 +134,9 @@ Under *Träningshall* i biblioteket finns:
 Alla syns i 3D och räknas i packlistan.
 
 ## Rum och väggar
+- **Namn och nummer:** varje ny yta får ett nummer (Rum 1, Rum 2 … eller till exempel Omklädning 3), och en ruta frågar vad den ska heta. Tryck Enter för att behålla förslaget.
+- **Fönster:** verktyget *Fönster* sätter in ett fönster i den vägg du klickar på. Bredd, höjd och höjd från golvet ställs in i egenskaperna. Fönstret syns i ritningen och i 3D.
+- **Ta bort väggar:** när en yta eller vägg tas bort försvinner också dess dörrar och fönster.
 - **1 cm noggrannhet:** hörn och väggar snäpper till hela centimeter när du drar dem. Steget ändras under *Inställningar → Rum och väggar snäpper till*. Piltangenterna flyttar markerade rum och väggar 1 cm (Shift 10 cm). Medan du drar ett hörn visas dess X, Y och längden på väggarna intill.
 - **Exakta mått:** skriv X, Y och vägglängd i hörntabellen under rummets egenskaper. Hörnens bokstäver syns i ritningen när rummet är markerat.
 - **Fristående vägg (W):** verktyget *Vägg* ritar en vägg som inte hör till något rum, till exempel en mellanvägg eller skärmvägg. Den har namn, tjocklek, höjd, färg, längd och vinkel. *R* vrider den 15°. Dörrar kan sättas i den och den räknas i packlistan.
@@ -160,10 +163,13 @@ Alla syns i 3D och räknas i packlistan.
 - **Lägg ut saknade kollin** (under Kontroller eller under Packlista → Kollin att beställa) lägger ut alla saknade kollin i rum som heter eller är av typen Förråd. Saknas förråd hamnar de till höger om lokalen. Dra dem sedan dit de ska stå.
 
 ## Kablar mellan objekt
-- Biblioteket har en gemensam kategori, **Teknik, el & nätverk**, med kameror, skärmar, OWLCMS-datorer, router, eluttag och kabel.
-- **Koppla:** börja och sluta kabeln på ett objekt (till exempel router → sekreterarens dator). Kabeln fäster i objektens kant och följer med när objekten flyttas eller vrids. Kopplade ändar ritas som fyrkanter, fria ändar som prickar.
-- **Leda om:** markera kabeln och dra i dess punkter eller mittpunkter för att lägga till brytpunkter. Alt-klicka på en punkt för att ta bort den. Dra en ände från objektet för att lossa den, eller till ett annat objekt för att koppla om den.
-- Egenskaperna visar vilka objekt kabeln går mellan.
+1. Välj **Kabel** under *Teknik, el & nätverk* i biblioteket.
+2. En meny öppnas. Välj kabeltyp: Ethernet, El, HDMI, USB, Ljud eller Övriga. Fler typer skapas under *Lager → El & kablar*.
+3. Klicka på de två objekt som ska kopplas ihop. Objektet under musen ringas in, och en streckad linje visar vart kabeln går.
+4. Kabeln läggs i vinkel längs golvet. Dra i kabelns punkter och mittpunkter för att flytta den. Alt-klicka på en punkt för att ta bort den. Kabeln sitter fast i objekten och följer med när de flyttas.
+5. Längden avrundas uppåt till hela meter och får 3 m buffert. Den står vid kabeln i ritningen och i egenskaperna. Packlistan räknar kablarna per typ och längd.
+
+OWLCMS-fliken lägger inte in kablar automatiskt. Den visar vilka kopplingar som behövs och bockar av dem som är ritade.
 
 ## Ny plan från en befintlig
 - **Kopia:** allt följer med.
