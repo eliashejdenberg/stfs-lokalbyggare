@@ -115,6 +115,13 @@ Symbolerna finns under **Träningshall** i biblioteket.
 - Skivstängerna i ställ, rack och podielängder har samma 3D-modell som den vanliga skivstången.
 - Mallen **Uppvärmningsstation** har viktställ och magnesium på varsin sida om plattformen och två stolar bakom den.
 
+## Ytor och zoner
+Rum och ytor är nu samma sak: **Ytor**. Det som tidigare var ytor (publik, atletzon, coachyta) och ackrediteringszonerna är nu **Zoner** med behörighet.
+- **Yta (verktyget Yta):** en yta kan ha väggar (omklädning, förråd, träningshall) eller bara en streckad gräns (kafeteria, försäljning, sponsor, kamera, VIP, ackreditering, sekretariat, media). Välj typ och slå på eller av *Med väggar* innan du ritar. Det går att ändra efteråt med *Utan väggar (bara gräns)* i egenskaperna.
+- **Zon (verktyget Zon eller biblioteket *Zoner*):** en zon har ett nummer, ett namn och en färg och taggas med vilka grupper som får vara där. Taggarna syns under zonens märke i ritningen. Ändra dem under *Vilka får vara här* i zonens egenskaper eller i behörighetsmatrisen under fliken *Zoner*. Klicka för att växla mellan tillträde, delvis och ej tillträde.
+- **Behörighetskontroll:** *Kontroller* varnar när en person, en publikplats eller ett flöde ligger i en zon där gruppen inte har tillträde. *Delvis* ger en lägre varning.
+- **Gamla planer** konverteras automatiskt när de öppnas: Publik → zon P, Atletzon → zon 2, Coachyta → en ny zon *Coachyta*, funktionsytor (kafeteria, sekretariat m.fl.) → ytor utan väggar och Mediazon → ytan *Media / Press*. Dopingeskortens flöde räknas som atlet.
+
 ## Rum och väggar
 - **1 cm noggrannhet:** hörn och väggar snäpper till hela centimeter när du drar dem. Steget ändras under *Inställningar → Rum och väggar snäpper till*. Piltangenterna flyttar markerade rum och väggar 1 cm (Shift 10 cm). Medan du drar ett hörn visas dess X, Y och längden på väggarna intill.
 - **Exakta mått:** skriv X, Y och vägglängd i hörntabellen under rummets egenskaper. Hörnens bokstäver syns i ritningen när rummet är markerat.
@@ -122,7 +129,7 @@ Symbolerna finns under **Träningshall** i biblioteket.
 - **Väggsektioner:** under *Väggsektioner* i rummets egenskaper har varje vägg (A–B, B–C …) egen typ, höjd och färg. ✂ delar en vägg i två sektioner, till exempel för en halvvägg under ett fönster. ↺ återställer till rummets standard. Låga väggar (under 2 m) ritas ljusare.
 - **Vägghöjd:** gäller i 3D och i siktkontrollerna. Man ser över en låg vägg om ögat eller siktlinjen är högre än väggen.
 - **Gräns utan vägg:** sätt en väggsektion till *Gräns* eller slå på *Bara gräns, inga väggar* för hela rummet. Gränsen ritas streckad och har ingen vägg i 3D.
-- **Dela rum:** verktyget *Dela rum* (eller *Dela rummet…* i egenskaperna) delar ett rum med en linje från vägg till vägg. Välj om den nya gränsen ska vara en vägg eller bara en gräns. Delarna får eget namn, egen yta och egen rumstyp.
+- **Dela yta:** verktyget *Dela yta* (eller *Dela ytan…* i egenskaperna) delar ett rum med en linje från vägg till vägg. Välj om den nya gränsen ska vara en vägg eller bara en gräns. Delarna får eget namn, egen yta och egen rumstyp.
 - **Rum i rum:** ett rum som ritas inuti ett annat dras av från det yttre rummets yta, liksom fristående väggar. Det yttre rummet visar *fri yta*, och egenskaperna visar total yta och vad som har dragits av.
 - **Färger:** välj golvfärg (bland annat betong, trägolv och blå matta) och väggfärg per rum, och väggfärg per väggsektion. Färgerna syns i ritningen, i utskriften och i 3D.
 - **Chinsräcke:** finns under Träningshall i biblioteket. Det fäster mot närmaste vägg när det placeras eller flyttas (håll Alt för att lossa det) och följer med när väggen flyttas. Monteringshöjden ställs in i egenskaperna.

@@ -259,15 +259,36 @@ const nrm=a=>((a%360)+540)%360-180;
 
 /* ---------------- konstanter ---------------- */
 const LAYERS=[
- ['underlay','Bakgrundsritning','#94a3b8'],['rooms','Rum & väggar','#1e293b'],['doors','Dörrar','#dc2626'],
- ['zones','Ytor / zoner','#9333ea'],['acc','Ackrediteringszoner','#b91c1c'],['platforms','Plattformar','#1b14b8'],
+ ['underlay','Bakgrundsritning','#94a3b8'],['rooms','Ytor & väggar','#1e293b'],['doors','Dörrar','#dc2626'],
+ ['acc','Zoner & behörighet','#b91c1c'],['platforms','Plattformar','#1b14b8'],
  ['equip','Lyftutrustning','#6b7280'],['furn','Möbler & avskärmning','#78716c'],['safety','Säkerhet & utrymning','#16a34a'],['store','Förvaring & kollin','#a16207'],['people','Roller & personer','#ea580c'],
  ['tech','Teknik','#0891b2'],['cones','Synfält','#38bdf8'],['owl','OWLCMS & nätverk','#7c3aed'],['flows','Flöden','#2563eb'],['power','El & kablar','#f59e0b'],
  ['dims','Mått','#64748b'],['labels','Etiketter & text','#334155'],['cmts','Kommentarer','#f43f5e']];
 const LNAME=Object.fromEntries(LAYERS.map(l=>[l[0],l[1]]));
-const ROOMKINDS=['Tävlingshall','Uppvärmning','Träningshall','Korridor','Omklädning','Invägning','Dopingkontroll','Bastu','Sjukvård','Media / Press','Entré / Foajé','Sekretariat','Förråd','Toalett','Övrigt'];
+const ROOMKINDS=['Tävlingshall','Uppvärmning','Träningshall','Korridor','Omklädning','Invägning','Dopingkontroll','Bastu','Sjukvård','Media / Press','Entré / Foajé','Sekretariat','Förråd','Toalett','Ackreditering','Kafeteria','Försäljning','Sponsor','Kamera','VIP','Övrigt'];
 const ZONEKINDS=[['Publik','#9333ea'],['Atletzon','#2563eb'],['Coachyta','#16a34a'],['Sekretariat','#ca8a04'],['Kamera','#0891b2'],['Mediazon','#0e7490'],['Sponsor','#e11d48'],['Ackreditering','#0f766e'],['Kafeteria','#a16207'],['Försäljning','#c2410c'],['VIP','#7c2d12'],['Övrigt','#64748b']];
 const ZCOL=Object.fromEntries(ZONEKINDS);
+// ytor utan väggar som standard (och deras färg)
+const AREACOL={'Kafeteria':'#a16207','Försäljning':'#c2410c','Sponsor':'#e11d48','Ackreditering':'#0f766e','Kamera':'#0891b2','VIP':'#7c2d12','Sekretariat':'#ca8a04','Media / Press':'#0e7490'};
+const NOWALL=new Set(Object.keys(AREACOL));
+function tint(c,k=.82){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return '#ffffff';const n=parseInt(m[1],16),f=v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f(n>>8&255)+f(n&255)}
+// gamla ytor (zone) → ytor eller zoner med behörighet
+const ZPERM={Publik:'zP',Atletzon:'z2',Coachyta:null};
+const ZTAGS={Publik:['Publik'],Atletzon:['Atlet','Coach','Domare / jury','Tekn. kontrollant / klovare','Läkare / sjukvård','Dopingkontrollant'],Coachyta:['Atlet','Coach','Domare / jury','Tekn. kontrollant / klovare','Läkare / sjukvård']};
+const ZONE2AREA={Mediazon:'Media / Press'};
+function zoneDefFor(zk,d){let z=ZPERM[zk]&&d.acc.find(a=>a.id===ZPERM[zk]);if(z)return z;z=d.acc.find(a=>a.t===zk);if(z)return z;
+ z={id:uid(),n:String(d.acc.length+1),t:zk,c:ZCOL[zk]||'#64748b'};d.acc.push(z);const tg=ZTAGS[zk]||[];d.accRoles.forEach(r=>{r[1]=r[1].padEnd(d.acc.length-1,'0')+(tg.includes(r[0])?'1':'0')});return z}
+function convZoneItem(it,d){
+ const zk=it.zk||'Övrigt',o=Object.assign({},it);delete o.zk;delete o.c;
+ if(zk in ZPERM){const z=zoneDefFor(zk,d);delete o.name;delete o.fs;return Object.assign(o,{kind:'acc',zone:z.id,label:it.name&&it.name!==zk?it.name:o.label})}
+ const rk=ZONE2AREA[zk]||zk;return Object.assign(o,{kind:'room',name:it.name&&it.name!==zk?it.name:rk,rk:ROOMKINDS.includes(rk)?rk:'Övrigt',wall:20,noWalls:true,fill:tint(it.c||ZCOL[zk]||'#64748b')});
+}
+function dupArea(n,L){const a=bboxOf([n]),A=polyArea(n.pts);return L.some(r=>r!==n&&r.kind==='room'&&(r.rk===n.rk&&roomInside(n,r)||(()=>{const b=bboxOf([r]);return Math.abs(a.x0-b.x0)<30&&Math.abs(a.y0-b.y0)<30&&Math.abs(a.x1-b.x1)<30&&Math.abs(a.y1-b.y1)<30&&Math.abs(polyArea(r.pts)-A)<A*.05})()))}
+function convZones(d){
+ const cv=L=>{for(let i=L.length-1;i>=0;i--)if(L[i].kind==='zone'){const n=convZoneItem(L[i],d);if(n.kind==='room'&&dupArea(n,L))L.splice(i,1);else L[i]=n}};
+ for(const p of d.plans||[])cv(p.items||[]);for(const t of d.templates||[])cv(t.items||[]);
+ for(const c of d.checklist||[])if(c.match?.kind==='zone'){const v=c.match.v;c.match=v in ZPERM?{kind:'acc',v:zoneDefFor(v,d).id}:{kind:'room',v:ZONE2AREA[v]||v}}
+}
 const PLATECOL={25:'#ef1c1c',20:'#1c1cd6',15:'#f5e50a',10:'#16a34a',5:'#f8fafc',2.5:'#ef1c1c',2:'#1c1cd6',1.5:'#f5e50a',1:'#16a34a',0.5:'#f8fafc'};
 const BUMPER={25:7,20:6,15:5,10:4};
 const CHANGEH={5:23,2.5:21,2:19,1.5:17.5,1:16,0.5:13.5};
@@ -411,8 +432,8 @@ const LIB=[
  {cat:'Dekor & marknadsföring',items:[{t:'backdrop',l:'Backdrop blå',s:'590 · bakom podie',p:{variant:'blå'}},{t:'backdrop',l:'Backdrop mörk',s:'590 · STF & Eleiko',p:{variant:'mörk'}},{t:'rollup',l:'Rollup',s:'85'},{t:'beachflag',l:'Beachflagga',s:''},{t:'drape',l:'Draperi',s:'290 per våd'},{t:'carpet',l:'Eventmatta blå',s:'2 m bred',p:{variant:'blå'}},{t:'carpet',l:'Eventmatta navy',s:'2 m bred',p:{variant:'navy'}}]},
  {cat:'Säkerhet & utrymning',items:[{t:'extinguisher',l:'Brandsläckare',s:''},{t:'firehose',l:'Brandpost',s:'slang · på vägg'},{t:'aed',l:'Hjärtstartare',s:'AED'},{t:'firstaid',l:'Första hjälpen',s:'väska'},{tool:'door:exit',l:'Nödutgång',s:'dörr i vägg',svg:'<rect x="5" y="4" width="110" height="32" rx="4" fill="#16a34a"/><path d="M40 20H80M72 12L80 20L72 28" stroke="#fff" stroke-width="5" fill="none"/>'},{tool:'flow:evac',l:'Nödväg',s:'rita',svg:'<polyline points="5,30 50,30 70,10 105,10" fill="none" stroke="#16a34a" stroke-width="5" stroke-dasharray="12 7"/><path d="M103 3L117 10L103 17z" fill="#16a34a"/>'},{t:'exitsign',l:'Nödutgångsskylt',s:'på vägg'},{t:'assembly',l:'Återsamlingsplats',s:'utomhus'}]},
  {cat:'Förvaring & kollin',items:[{t:'kolli',l:'Kolli',s:'välj nummer'}]},
- {cat:'Rum',rooms:['Omklädning','Invägning','Dopingkontroll','Bastu','Sjukvård','Uppvärmning','Träningshall','Förråd']},
- {cat:'Ytor',zones:['Publik','Atletzon','Coachyta','Sekretariat','Mediazon','Sponsor','Ackreditering','Kafeteria','Försäljning','Kamera','VIP']},
+ {cat:'Ytor',rooms:['Omklädning','Invägning','Dopingkontroll','Bastu','Sjukvård','Uppvärmning','Träningshall','Förråd','Sekretariat','Media / Press','Ackreditering','Kafeteria','Försäljning','Sponsor','Kamera','VIP']},
+ {cat:'Zoner',zones:1},
  {cat:'Mallar',tpl:1},
 ];
 
@@ -433,7 +454,7 @@ function defChecklist(){
  for(const [k,n] of [['J',3],['TK',1],['TS',1],['SP',1],['D',3],['T',1],['CM',1],['+',1],['KL',5]]) L.push({id:uid(),grp:'Funktionärer & domare',match:o('role',k),need:n});
  for(const [t,n,l] of [['podium',1],['compPlat',1],['bom',2],['stairs',1],['warmPlat',8,'Uppvärmningsplattformar (rek. 8)'],['rack',9],['bar',9,'Skivstänger'],['chalk',9],['scale',2,'Vågar (tävlingsvåg + provvåg)'],['photo',1]]) L.push({id:uid(),grp:'Tävlingsutrustning',match:o(t),need:n,label:l});
  for(const k of ['Invägning','Dopingkontroll','Omklädning','Bastu']) L.push({id:uid(),grp:'Rum',match:{kind:'room',v:k},need:1});
- for(const [k,n] of [['Ackreditering',1],['Kafeteria',1],['Försäljning',1],['Mediazon',1],['Sponsor',1]]) L.push({id:uid(),grp:'Ytor',match:{kind:'zone',v:k},need:n});
+ for(const [k,n] of [['Ackreditering',1],['Kafeteria',1],['Försäljning',1],['Media / Press',1],['Sponsor',1]]) L.push({id:uid(),grp:'Ytor',match:{kind:'room',v:k},need:n});
  L.push({id:uid(),grp:'Tävlingsutrustning',match:{kind:'obj',type:'refctl'},need:4,label:'Domarkontroller (3 domare + jury)'});
  return L.concat(stfChecklist());
 }
@@ -442,7 +463,7 @@ function newDoc(){
  return {app:'tavlingsplanerare',ver:1,name:'Ny tävling',rev:0,plans:[newPlan('Plan A')],cur:0,
   roles:clone(DEF_ROLES),flows:clone(DEF_FLOWS),acc:clone(DEF_ACC),accRoles:clone(DEF_ACCROLES),checklist:defChecklist(),
   layers:Object.fromEntries(LAYERS.map(l=>[l[0],{v:true,l:false}])),flowVis:{},cables:DEF_CABLES(),
-  settings:{grid:50,roomStep:1,snap:true,showGrid:true,safety:50,author:''},pack:(typeof DEF_KOLLI!=='undefined'&&DEF_KOLLI)?defPack():null,rules:defRules(),stf:1,stf2:1,stf3:1,stf4:1,comp:{jury:true,juryN:3},sight:{th:30,people:false},templates:[],exportPresets:null,assets:{}};
+  settings:{grid:50,roomStep:1,snap:true,showGrid:true,safety:50,author:''},pack:(typeof DEF_KOLLI!=='undefined'&&DEF_KOLLI)?defPack():null,rules:defRules(),stf:1,stf2:1,stf3:1,stf4:1,zv:1,comp:{jury:true,juryN:3},sight:{th:30,people:false},templates:[],exportPresets:null,assets:{}};
 }
 let doc=newDoc();
 const plan=()=>doc.plans[doc.cur];
@@ -618,7 +639,7 @@ function rRoom(it,ctx){
  const W=i=>!segOpen(it,i),Q=wallQuads(it.pts,t,true,W);
  for(let i=0;i<n;i++){const a=it.pts[i],b=it.pts[(i+1)%n];
   if(W(i)){const c=segCol(it,i)||WALLCOL,lowH=segH(it,i)<200;s+=`<polygon points="${Q[i].map(p=>p.join(',')).join(' ')}" fill="${c}" ${lowH?'fill-opacity=".55"':''} stroke="${c===WALLCOL?c:'#1e293b'}" stroke-width="${c===WALLCOL?.6:2}" stroke-linejoin="miter" pointer-events="none"/>`}
-  else s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#64748b" stroke-width="5" stroke-dasharray="30 18" pointer-events="none"/>`}
+  else s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${it.noWalls&&AREACOL[it.rk]?AREACOL[it.rk]:'#64748b'}" stroke-width="5" stroke-dasharray="30 18" pointer-events="none"/>`}
  return s+`<polygon points="${pts}" fill="none" stroke="transparent" stroke-width="${Math.max(t,24)}"${ev}/></g>`;
 }
 function rWall(w,ctx){
@@ -656,7 +677,7 @@ function rZone(it,ctx){
 function rAcc(it,ctx){
  const z=accOf(it.zone),pts=it.pts.map(p=>p.join(',')).join(' '),c=centroid(it.pts);
  return `<g data-id="${it.id}"><polygon points="${pts}" fill="${z.c}" fill-opacity=".2" stroke="${z.c}" stroke-width="10"${ctx.live?' pointer-events="visibleStroke"':''}/>`+
-  (it.bp||polyArea(it.pts)>2e5?`<g transform="translate(${it.bp?it.bp[0]:c[0]} ${it.bp?it.bp[1]:c[1]})"><circle r="72" fill="${z.c}" stroke="#fff" stroke-width="10"/>${T(0,28,z.n,{fs:z.n.length>1?60:84,fw:800,fill:'#fff',halo:false})}</g>`:'')+'</g>';
+  (it.bp||polyArea(it.pts)>2e5?`<g transform="translate(${it.bp?it.bp[0]:c[0]} ${it.bp?it.bp[1]:c[1]})"><circle r="72" fill="${z.c}" stroke="#fff" stroke-width="10"/>${T(0,28,z.n,{fs:z.n.length>1?60:84,fw:800,fill:'#fff',halo:false})}${(()=>{const tg=accTags(z.id).map(t=>t.split(' / ')[0].replace('Tekn. kontrollant','Tekn. kontr.').replace('Tävlingssekr.','Sekr.')),rows=[];if(it.label)rows.push(it.label);for(let i=0;i<tg.length;i+=3)rows.push(tg.slice(i,i+3).join(' · '));if(!tg.length)rows.push('inga taggar');return rows.map((r,i)=>T(0,118+i*34,r,{fs:28,fw:700,fill:z.c})).join('')})()}</g>`:'')+'</g>';
 }
 function rCheck(it){return `<g data-id="${it.id}" transform="translate(${it.x} ${it.y})"><path d="M0 -50L40 -34V0C40 28 20 44 0 52C-20 44 -40 28 -40 0V-34Z" fill="#0f172a" stroke="#fff" stroke-width="6"/><path d="M-16 0L-4 12L18 -14" fill="none" stroke="#4ade80" stroke-width="9"/></g>`}
 function rCone(o,id){
@@ -909,8 +930,8 @@ function dRun(o){
    ========================================================= */
 function placeItems(pl,x,y){
  if(pl.type){const o=mkObj(pl.type,x,y,{props:pl.props||{},rot:nrm((pl.baseRot||0)+(pl.rot||0))});if(WALLMOUNT.has(o.type))wallMount(o,x,y);if(pl.type==='role'&&!o.label&&o.props.role==='D'){}return [o]}
- if(pl.room){const w=pl.w||600,h=pl.h||500;return [{id:uid(),kind:'room',name:pl.room,rk:pl.room,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],wall:20,fill:'#fff'}]}
- if(pl.zone){const w=pl.w||600,h=pl.h||400;return [{id:uid(),kind:'zone',zk:pl.zone,name:pl.zone,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]]}]}
+ if(pl.room){const w=pl.w||600,h=pl.h||500,nw=NOWALL.has(pl.room),r={id:uid(),kind:'room',name:pl.room,rk:pl.room,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],wall:20,fill:nw?tint(AREACOL[pl.room]):'#fff'};if(nw)r.noWalls=true;return [r]}
+ if(pl.zone){const w=pl.w||600,h=pl.h||400;return [{id:uid(),kind:'acc',zone:pl.zone,pts:[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]]}]}
  if(pl.tpl){const t=pl.tpl,gid=uid(),a=(pl.rot||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),R2=(px,py)=>[px*ca-py*sa+x,px*sa+py*ca+y];return t.items.map(it=>{const c=clone(it);c.id=uid();c.sid=c.id;if(c.kind==='obj'){[c.x,c.y]=R2(c.x,c.y);c.rot=nrm((c.rot||0)+(pl.rot||0));c.groupId=t.items.length>1?gid:undefined}else if(c.pts)c.pts=c.pts.map(p=>R2(p[0],p[1]));return c})}
  return [];
 }
@@ -1091,7 +1112,7 @@ function finishDraft(cancel){
  const P=d.pts.map(p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]);
  let it=null;
  if(t==='room'&&!d.closed&&P.length>=2){const ext=followWall(P);if(ext)P.push(...ext)}
- if(t==='room'&&P.length>=3){const n=st.newRoomName||'Rum';it={id:uid(),kind:'room',name:st.newRoomKind&&st.newRoomKind!=='Övrigt'?st.newRoomKind:n,rk:st.newRoomKind||'Övrigt',pts:P,wall:20,fill:'#fff',showDims:true}}
+ if(t==='room'&&P.length>=3){const n=st.newRoomName||'Yta',rk=st.newRoomKind||'Övrigt',nw=!(st.newWalls??!NOWALL.has(rk));it={id:uid(),kind:'room',name:rk!=='Övrigt'?rk:n,rk,pts:P,wall:20,fill:nw&&AREACOL[rk]?tint(AREACOL[rk]):'#fff',showDims:!nw};if(nw)it.noWalls=true}
  if(t==='zone'&&P.length>=3) it={id:uid(),kind:'zone',zk:st.zoneKind,name:st.zoneKind,pts:P};
  if(t==='acc'&&P.length>=3) it={id:uid(),kind:'acc',zone:st.accZone,pts:P};
  if(t==='flow'&&P.length>=2) it={id:uid(),kind:'flow',ft:st.flowType,pts:P};
@@ -1205,7 +1226,7 @@ const ICON={
  unlock:'<rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 7V5a3 3 0 016 0" fill="none" stroke="currentColor" stroke-width="1.2"/>',
 };
 const ico=(k,s=20)=>`<svg viewBox="0 0 ${s} ${s}">${ICON[k]}</svg>`;
-const TOOLS=[['select','Välj','V'],['pan','Panorera','H, högerknapp + dra, mellanslag + dra'],['room','Rum',''],['wall','Vägg','W'],['split','Dela rum',''],['door','Dörr','D'],['zone','Yta',''],['acc','Ackr.zon',''],['flow','Flöde','F'],['measure','Mät','M'],['text','Text','T'],['callout','Pil-etikett','L'],['cmt','Kommentar','K']];
+const TOOLS=[['select','Välj','V'],['pan','Panorera','H, högerknapp + dra, mellanslag + dra'],['room','Yta',''],['wall','Vägg','W'],['split','Dela yta',''],['door','Dörr','D'],['acc','Zon',''],['flow','Flöde','F'],['measure','Mät','M'],['text','Text','T'],['callout','Pil-etikett','L'],['cmt','Kommentar','K']];
 function tilePreview(inner,vb){return `<svg viewBox="${vb}">${inner}</svg>`}
 function objPreview(type,props){const o=mkObj(type,0,0,{props:props||{}});const d=dimsOf(o);const m=Math.max(d.w,d.h)*.08+6;
  let inner=TYPES[type].draw(Object.assign({},o,{w:d.w,h:d.h}));let vb=`${-d.w/2-m} ${-d.h/2-m} ${d.w+2*m} ${d.h+2*m}`;
@@ -1245,9 +1266,9 @@ function renderLeft(){
    tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}" title="${esc(r.n)}">${tilePreview(dRole(r.k,r.c),'-48 -48 120 96')}${esc(r.n.split(' / ')[0].replace('Tävlingssekreterare','Sekreterare').replace('Teknisk kontrollant','Tekn. kontr.').replace('Tävlingsläkare','Läkare').replace('Tävlingsledare','Tävl.ledare'))}</div>`)});
   if(g.roles&&!q) tiles.push(`<div class="tile" data-act="newrole">${tilePreview('<circle r="40" fill="none" stroke="#94a3b8" stroke-width="6" stroke-dasharray="12 8"/><path d="M-16 0H16M0 -16V16" stroke="#94a3b8" stroke-width="8"/>','-50 -50 100 100')}Egen roll<small>+ skapa</small></div>`);
   if(g.rooms) g.rooms.forEach(r=>{if(q&&!r.toLowerCase().includes(q))return;const key='room:'+r;
-   tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}">${tilePreview(`<rect x="-90" y="-60" width="180" height="120" fill="#fff" stroke="#1e293b" stroke-width="12"/><text y="22" text-anchor="middle" font-size="60" font-weight="800" fill="#334155">${esc(r.slice(0,2).toUpperCase())}</text>`,'-100 -70 200 140')}${esc(r)}</div>`)});
-  if(g.zones) g.zones.forEach(z=>{if(q&&!z.toLowerCase().includes(q))return;const key='zone:'+z,c=ZCOL[z];
-   tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}">${tilePreview(`<rect x="-90" y="-60" width="180" height="120" fill="${c}" fill-opacity=".15" stroke="${c}" stroke-width="10" stroke-dasharray="24 14"/><text y="22" text-anchor="middle" font-size="60" font-weight="800" fill="${c}">${esc(z[0])}</text>`,'-100 -70 200 140')}${esc(z)}</div>`)});
+   tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}">${tilePreview(`<rect x="-90" y="-60" width="180" height="120" fill="${NOWALL.has(r)?tint(AREACOL[r]):'#fff'}" stroke="${NOWALL.has(r)?AREACOL[r]:'#1e293b'}" stroke-width="${NOWALL.has(r)?6:12}" ${NOWALL.has(r)?'stroke-dasharray="20 12"':''}/><text y="22" text-anchor="middle" font-size="60" font-weight="800" fill="#334155">${esc(r.slice(0,2).toUpperCase())}</text>`,'-100 -70 200 140')}${esc(r)}</div>`)});
+  if(g.zones) doc.acc.forEach(zd=>{const z=zd.t,c=zd.c;if(q&&!z.toLowerCase().includes(q))return;const key='zone:'+zd.id;
+   tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}" title="${esc(zd.n+' – '+z)}">${tilePreview(`<rect x="-90" y="-60" width="180" height="120" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="10"/><circle r="40" fill="${c}"/><text y="20" text-anchor="middle" font-size="${zd.n.length>1?40:56}" font-weight="800" fill="#fff">${esc(zd.n)}</text>`,'-100 -70 200 140')}${esc(z)}<small>${esc(accTags(zd.id).slice(0,2).join(', ')||'inga taggar')}</small></div>`)});
   if(g.tpl) allTemplates().forEach(t=>{if(q&&!t.name.toLowerCase().includes(q))return;const key='tpl:'+t.id;const bb=bboxOf(t.items)||{x0:-50,y0:-50,x1:50,y1:50};const m=20;
    const inner=t.items.map(i=>i.kind==='obj'?rObj(i):i.kind==='zone'?rZone(i,{}):i.kind==='room'?rRoom(i,{}):'').join('');
    tiles.push(`<div class="tile ${sel(key)}" draggable="true" data-key="${key}" style="grid-column:span 2" title="${esc(t.sub||'')}">${tilePreview(inner,`${bb.x0-m} ${bb.y0-m} ${bb.x1-bb.x0+2*m} ${bb.y1-bb.y0+2*m}`)}${esc(t.name)}${t.sub?`<small>${esc(t.sub)}</small>`:''}${t.id.startsWith('b-')?'':`<small class="lnk red" data-deltpl="${t.id}">ta bort</small>`}</div>`)});
@@ -1304,9 +1325,9 @@ function toolPanel(){
  if(t==='place'&&st.place){const n=st.place.type?TYPES[st.place.type].n+(st.place.type==='role'?': '+roleOf(st.place.props.role).n:''):st.place.room?'Rum: '+st.place.room:st.place.zone?'Yta: '+st.place.zone:st.place.tpl?.name;
   return `<div class="sec"><div style="font-weight:700;font-size:14px">Placerar: ${esc(n)}</div><div class="note">Klicka i ritningen för att placera. Du kan placera flera i rad. <b>Esc</b> eller högerklick avslutar.</div></div>`}
  if(['room','zone','acc'].includes(t)){
-  h+=`<div class="sec"><div style="font-weight:700;font-size:14px">${t==='room'?'Rita rum':t==='zone'?'Rita yta':'Rita ackrediteringszon'}</div>
+  h+=`<div class="sec"><div style="font-weight:700;font-size:14px">${t==='room'?'Rita yta':t==='zone'?'Rita yta':'Rita zon med behörighet'}</div>
   <div class="seg" style="margin-top:8px"><button data-rmode="click" class="${st.roomMode==='click'?'on':''}">Klicka hörn / ange mått</button><button data-rmode="rect" class="${st.roomMode==='rect'?'on':''}">Rektangel</button></div>`;
-  if(t==='room') h+=F.sel('Rumstyp','@newRoomKind',st.newRoomKind||'Övrigt',ROOMKINDS);
+  if(t==='room') h+=F.sel('Typ','@newRoomKind',st.newRoomKind||'Övrigt',ROOMKINDS)+F.bool('Med väggar','@newWalls',st.newWalls??!NOWALL.has(st.newRoomKind))+`<div class="note" style="margin-top:0">En yta kan vara ett rum med väggar eller en yta utan väggar, till exempel kafeteria inne i en foajé. Det går att ändra per vägg efteråt.</div>`;
   if(t==='zone') h+=F.sel('Typ av yta','@zoneKind',st.zoneKind,ZONEKINDS.map(z=>z[0]));
   if(t==='acc') h+=F.sel('Zon','@accZone',st.accZone,doc.acc.map(a=>[a.id,a.n+' – '+a.t]));
   if(st.roomMode==='click'){
@@ -1372,11 +1393,11 @@ function propsPanel(){
  }
  if(it.kind==='callout') return calloutPanel(it,common);
  if(it.kind==='room'){
-  h+=`<div class="sec"><div style="font-weight:700;font-size:14px">Rum: ${esc(it.name)}</div>${F.text('Namn','name',it.name)}${F.sel('Rumstyp','rk',it.rk||'Övrigt',ROOMKINDS)}
+  h+=`<div class="sec"><div style="font-weight:700;font-size:14px">Yta: ${esc(it.name)}</div>${F.text('Namn','name',it.name)}${F.sel('Typ','rk',it.rk||'Övrigt',ROOMKINDS)}
    ${(()=>{const A=roomNet(it);return F.ro(A.kids.length||A.net<A.gross-1?'Fri yta':'Yta',fmt(A.net/1e4,1),'m²')+(A.net<A.gross-1?F.ro('Total yta',fmt(A.gross/1e4,1),'m²')+`<div class="note" style="margin-top:0">Avdraget: ${A.kids.length?A.kids.map(k=>esc(k.name||'Rum')+' '+fmt(polyArea(k.pts)/1e4,1)+' m²').join(', '):''}${A.kids.length&&A.gross-A.net-A.kids.reduce((s,k)=>s+polyArea(k.pts),0)>1?', ':''}${A.gross-A.net-A.kids.reduce((s,k)=>s+polyArea(k.pts),0)>1?'fristående väggar '+fmt((A.gross-A.net-A.kids.reduce((s,k)=>s+polyArea(k.pts),0))/1e4,2)+' m²':''}</div>`:'')})()}${F.ro('Omkrets',fmt(polyPerim(it.pts)/100,1),'m')}
-   ${F.num('Väggtjocklek','wall',it.wall||20,'cm')}${F.num('Vägghöjd','ceil',it.ceil||'','cm','placeholder="300"')}${F.bool('Bara gräns, inga väggar','noWalls',it.noWalls)}
+   ${F.num('Väggtjocklek','wall',it.wall||20,'cm')}${F.num('Vägghöjd','ceil',it.ceil||'','cm','placeholder="300"')}${F.bool('Utan väggar (bara gräns)','noWalls',it.noWalls)}
    ${colorRow('Golvfärg','fill',it.fill||'#ffffff',FLOORS)}${colorRow('Väggfärg','wc',it.wc||WALLCOL,WALLS)}${F.bool('Visa väggmått','showDims',it.showDims)}${F.num('Textstorlek','fs',it.fs||'','')}
-   <div class="brow"><button class="b2" data-act2="splitroom">Dela rummet…</button></div></div>`;
+   <div class="brow"><button class="b2" data-act2="splitroom">Dela ytan…</button></div></div>`;
   h+=`<div class="sec"><div class="h" style="margin-top:0">Väggsektioner</div><table class="t"><tr><td class="muted">Vägg</td><td class="muted">Längd</td><td class="muted">Typ</td><td class="muted">Höjd</td><td class="muted">Färg</td><td></td></tr>`;
   it.pts.forEach((p,i)=>{const b=it.pts[(i+1)%it.pts.length],L2=String.fromCharCode(65+i%26)+'–'+String.fromCharCode(65+((i+1)%it.pts.length)%26),sg=segOf(it,i),op=segOpen(it,i);
    h+=`<tr><td><b>${L2}</b></td><td>${fmt(hyp(b[0]-p[0],b[1]-p[1]))}</td><td><select class="in" data-sg="${i}:t" style="width:68px" ${it.noWalls?'disabled':''}><option value="wall">Vägg</option><option value="open" ${op?'selected':''}>Gräns</option></select></td><td><input class="in" type="number" data-sg="${i}:h" value="${sg.h||''}" placeholder="${it.ceil||300}" style="width:52px" ${op?'disabled':''}></td><td><input type="color" data-sg="${i}:c" value="${segCol(it,i)||WALLCOL}" style="width:24px;height:20px;border:none;background:none;padding:0" ${op?'disabled':''}></td><td style="white-space:nowrap"><span class="lnk" data-sgsplit="${i}" title="Dela väggen i två sektioner">✂</span>${sg.h||sg.c||sg.open?` <span class="lnk" data-sgclr="${i}" title="Återställ till rummets standard">↺</span>`:''}</td></tr>`});
@@ -1407,7 +1428,9 @@ function propsPanel(){
   h+=`<div class="sec"><div style="font-weight:700;font-size:14px">Yta: ${esc(it.name)}</div>${F.text('Namn','name',it.name)}${F.sel('Typ','zk',it.zk,ZONEKINDS.map(z=>z[0]))}${F.color('Färg','c',it.c||ZCOL[it.zk])}${F.ro('Yta',fmt(polyArea(it.pts)/1e4,1),'m²')}${F.num('Textstorlek','fs',it.fs||46)}</div><div class="sec">${common()}</div>`;return h;
  }
  if(it.kind==='acc'){
-  const z=accOf(it.zone);h+=`<div class="sec"><div style="font-weight:700;font-size:14px">Ackrediteringszon ${esc(z.n)}</div>${F.sel('Zon','zone',it.zone,doc.acc.map(a=>[a.id,a.n+' – '+a.t]))}${F.ro('Yta',fmt(polyArea(it.pts)/1e4,1),'m²')}<div class="note">Dra den röda ringen för att flytta zonnumret.</div></div><div class="sec">${common()}</div>`;return h;
+  const z=accOf(it.zone),zi=doc.acc.indexOf(z);h+=`<div class="sec"><div style="font-weight:700;font-size:14px">Zon ${esc(z.n)} · ${esc(z.t)}</div>${F.sel('Zon','zone',it.zone,doc.acc.map(a=>[a.id,a.n+' – '+a.t]))}${zi>=0?`<div class="row"><span class="lbl">Zonens namn</span><input class="in" data-acc="${zi}:t" value="${esc(z.t)}"><input type="color" value="${z.c}" data-acc="${zi}:c" style="width:26px;height:22px;border:none;background:none;flex:none"></div>`:''}${F.text('Etikett','label',it.label||'','t.ex. Läktare norr')}
+   <div class="h">Vilka får vara här</div>${zi>=0?doc.accRoles.map(([n,v],r)=>{const x=v[zi]||'0';return `<div class="layer" style="cursor:pointer" data-acccell="${r}:${zi}">${x==='1'?'<span class="st-ok">●</span>':x==='h'?'<span class="st-mid">◐</span>':'<span style="color:#cbd5e1">○</span>'}<span class="n">${esc(n)}</span><span class="c">${x==='1'?'tillträde':x==='h'?'delvis':'ej tillträde'}</span></div>`}).join(''):''}
+   <div class="note">Klicka på en grupp för att ändra: tillträde → delvis → ej tillträde. Taggarna gäller zonen överallt där den är ritad. Grupperna redigeras under fliken <b>Zoner</b>.</div>${F.ro('Yta',fmt(polyArea(it.pts)/1e4,1),'m²')}<div class="note">Dra den röda ringen för att flytta zonnumret.</div></div><div class="sec">${common()}</div>`;return h;
  }
  if(it.kind==='flow'){
   const f=flowOf(it.ft);let L=0;for(let i=1;i<it.pts.length;i++)L+=hyp(it.pts[i][0]-it.pts[i-1][0],it.pts[i][1]-it.pts[i-1][1]);
@@ -1500,7 +1523,7 @@ function applyField(f,el,final){
   const k=f.slice(1);
   if(k==='planName'){plan().name=v;if(final){commit();renderTabs()}return}
   if(k==='rotAll'){if(final&&v!==''){[...st.sel].map(byId).forEach(i=>{if(i.kind==='obj')i.rot=nrm(+v)});commit();renderCanvas()}return}
-  st[k]=v;if(final)renderRight();return;
+  st[k]=v;if(k==='newRoomKind')st.newWalls=undefined;if(final)renderRight();return;
  }
  const sel=[...st.sel].map(byId).filter(Boolean);
  for(const it of sel){
@@ -1559,7 +1582,7 @@ $('#rbody').addEventListener('click',e=>{
  // checklista
  const cp=t.closest('[data-ckplace]');if(cp){const c=doc.checklist.find(c=>c.id===cp.dataset.ckplace);const m=c.match;
   if(m.kind==='obj'){st.placeKey='';setTool('place',{type:m.type,props:m.type==='role'?{role:m.role}:m.type==='bar'?{kind:'M',plates:[]}:{}})}
-  else if(m.kind==='room'){setTool('place',{room:m.v})}else if(m.kind==='zone'){setTool('place',{zone:m.v})}
+  else if(m.kind==='room'){setTool('place',{room:m.v})}else if(m.kind==='acc'){setTool('place',{zone:m.v})}
   st.rtab='props';renderRight();toast('Klicka i ritningen för att placera');return}
  const cs=t.closest('[data-cksel]');if(cs){const c=doc.checklist.find(c=>c.id===cs.dataset.cksel);const L=items().filter(i=>matchCk(i,c.match));if(L.length){st.sel=new Set(L.map(i=>i.id));fitView(L);renderAll()}return}
  const cd=t.closest('[data-ckdel]');if(cd){doc.checklist=doc.checklist.filter(c=>c.id!==cd.dataset.ckdel);commit();renderRight();return}
@@ -1574,7 +1597,7 @@ $('#rbody').addEventListener('click',e=>{
  const ad=t.closest('[data-accdraw]');if(ad){st.accZone=ad.dataset.accdraw;setTool('acc');return}
  const adl=t.closest('[data-accdel]');if(adl){const id=adl.dataset.accdel;if(!confirm('Ta bort zonen och alla dess ytor?'))return;const i=doc.acc.findIndex(a=>a.id===id);doc.acc.splice(i,1);doc.accRoles.forEach(r=>{const s=[...r[1]];s.splice(i,1);r[1]=s.join('')});plan().items=items().filter(x=>!(x.kind==='acc'&&x.zone===id));commit();renderAll();return}
  if(t.closest('[data-accadd]')){doc.acc.push({id:uid(),n:String(doc.acc.length+1),t:'Ny zon',c:PALETTE[doc.acc.length%PALETTE.length]});doc.accRoles.forEach(r=>r[1]=r[1].padEnd(doc.acc.length-1,'0')+'0');commit();renderRight();return}
- if(t.closest('[data-accroleadd]')){doc.accRoles.push(['Ny roll','0'.repeat(doc.acc.length)]);commit();renderRight();return}
+ if(t.closest('[data-accroleadd]')){doc.accRoles.push(['Ny grupp','0'.repeat(doc.acc.length)]);commit();renderRight();return}
  const ard=t.closest('[data-accroledel]');if(ard){doc.accRoles.splice(+ard.dataset.accroledel,1);commit();renderRight();return}
  const av=t.closest('[data-accvis]');if(av){const k=av.dataset.accvis;doc.accVis=doc.accVis||{};doc.accVis[k]=doc.accVis[k]===false;commit();renderAll();return}
  if(t.closest('[data-checkpt]')){setTool('check');toast('Klicka för att placera kontrollpunkter. Esc avslutar.');return}
@@ -1624,9 +1647,10 @@ function matchCk(i,m){
  if(m.kind==='obj') return i.kind==='obj'&&i.type===m.type&&(!m.role||i.props.role===m.role);
  if(m.kind==='room') return i.kind==='room'&&(i.rk===m.v||i.name===m.v);
  if(m.kind==='zone') return i.kind==='zone'&&(i.zk===m.v);
+ if(m.kind==='acc') return i.kind==='acc'&&i.zone===m.v;
  return false;
 }
-function ckLabel(c){const m=c.match;if(c.label)return c.label;if(m.kind==='obj')return m.type==='role'?roleOf(m.role).n:TYPES[m.type]?.n||m.type;if(m.kind==='room')return m.v+' (rum)';if(m.kind==='zone')return m.v+' (yta)';return 'Punkt'}
+function ckLabel(c){const m=c.match;if(c.label)return c.label;if(m.kind==='obj')return m.type==='role'?roleOf(m.role).n:TYPES[m.type]?.n||m.type;if(m.kind==='room')return m.v+' (yta)';if(m.kind==='zone')return m.v+' (yta)';if(m.kind==='acc')return 'Zon '+accOf(m.v).n+' '+accOf(m.v).t;return 'Punkt'}
 function ckCount(c){if(c.match.kind==='manual')return c.done?1:0;return items().filter(i=>matchCk(i,c.match)).length}
 function juryOn(){return doc.comp?.jury!==false}
 function effNeed(c){
@@ -1661,12 +1685,12 @@ function checkPanel(){
  return h;
 }
 function addCheckDialog(){
- const opts=[...Object.entries(TYPES).filter(([k])=>!['text','role'].includes(k)).map(([k,t])=>[`obj:${k}`,'Objekt: '+t.n]),...doc.roles.map(r=>[`role:${r.k}`,'Roll: '+r.n]),...ROOMKINDS.map(r=>[`room:${r}`,'Rum: '+r]),...ZONEKINDS.map(z=>[`zone:${z[0]}`,'Yta: '+z[0]]),['manual:','Egen punkt att bocka av']];
+ const opts=[...Object.entries(TYPES).filter(([k])=>!['text','role'].includes(k)).map(([k,t])=>[`obj:${k}`,'Objekt: '+t.n]),...doc.roles.map(r=>[`role:${r.k}`,'Roll: '+r.n]),...ROOMKINDS.map(r=>[`room:${r}`,'Yta: '+r]),...doc.acc.map(z=>[`acc:${z.id}`,'Zon: '+z.n+' '+z.t]),['manual:','Egen punkt att bocka av']];
  modal(`<div class="mhead">Ny punkt i checklistan</div><div class="mbody" style="width:420px">
   ${F.sel('Vad','@ckWhat','obj:chair',opts)}${F.num('Antal som krävs','@ckNeed',1)}${F.text('Text (valfritt)','@ckLabel','')}
   ${F.text('Grupp','@ckGrp','Egna punkter')}</div><div class="mfoot"><button class="b2" data-m="close">Avbryt</button><button class="b2 pri" data-m="ok">Lägg till</button></div>`,
   ()=>{const v=$('#modal [data-f="@ckWhat"]').value,need=+$('#modal [data-f="@ckNeed"]').value||1,label=$('#modal [data-f="@ckLabel"]').value,grp=$('#modal [data-f="@ckGrp"]').value||'Egna punkter';
-   const [k,x]=v.split(':');const m=k==='obj'?{kind:'obj',type:x}:k==='role'?{kind:'obj',type:'role',role:x}:k==='room'?{kind:'room',v:x}:k==='zone'?{kind:'zone',v:x}:{kind:'manual'};
+   const [k,x]=v.split(':');const m=k==='obj'?{kind:'obj',type:x}:k==='role'?{kind:'obj',type:'role',role:x}:k==='room'?{kind:'room',v:x}:k==='zone'?{kind:'zone',v:x}:k==='acc'?{kind:'acc',v:x}:{kind:'manual'};
    doc.checklist.push({id:uid(),grp,match:m,need:k==='manual'?1:need,label:label||undefined,done:false});commit();renderRight();});
 }
 
@@ -1721,11 +1745,11 @@ function accPanel(){
  doc.acc.forEach((z,i)=>{const n=items().filter(x=>x.kind==='acc'&&x.zone===z.id).length;
   h+=`<div class="layer"><input class="in" data-acc="${i}:n" value="${esc(z.n)}" style="width:34px;flex:none;padding:3px;text-align:center;font-weight:800;color:#fff;background:${z.c}"><input class="in" data-acc="${i}:t" value="${esc(z.t)}" style="padding:3px 6px"><input type="color" value="${z.c}" data-acc="${i}:c" style="width:22px;height:20px;border:none;background:none;flex:none"><span class="c">${n}</span><button data-accdraw="${z.id}" title="Rita yta för zonen">✎</button><button data-accdel="${z.id}" title="Ta bort">✕</button></div>`});
  h+=`<div class="brow"><button class="b2" data-accadd="1">+ Ny zon</button><button class="b2" data-checkpt="1">+ Kontrollpunkt</button></div>
-  <div class="note">✎ ritar en yta för zonen. Lagret <b>Ackrediteringszoner</b> måste vara synligt (visas automatiskt när du ritar).</div></div>`;
- h+=`<div class="sec"><div class="h" style="margin-top:0">Behörighet · vem får gå var</div><table class="t"><tr><td></td>${doc.acc.map(z=>`<td style="text-align:center"><span style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:${z.c};color:#fff;font-weight:800;font-size:10px;align-items:center;justify-content:center">${esc(z.n)}</span></td>`).join('')}<td></td></tr>`;
+  <div class="note">✎ ritar zonen i ritningen. Lagret <b>Zoner & behörighet</b> måste vara synligt (visas automatiskt när du ritar). Zonerna finns också i biblioteket under <b>Zoner</b>.</div></div>`;
+ h+=`<div class="sec"><div class="h" style="margin-top:0">Behörighet · vilka grupper får vara i varje zon</div><table class="t"><tr><td></td>${doc.acc.map(z=>`<td style="text-align:center"><span style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:${z.c};color:#fff;font-weight:800;font-size:10px;align-items:center;justify-content:center">${esc(z.n)}</span></td>`).join('')}<td></td></tr>`;
  doc.accRoles.forEach(([n,v],r)=>{h+=`<tr><td><input class="in" data-accrole="${r}" value="${esc(n)}" style="padding:2px 4px;font-size:11px;border-color:transparent"></td>${doc.acc.map((z,c)=>{const x=v[c]||'0';return `<td style="text-align:center;cursor:pointer" data-acccell="${r}:${c}">${x==='1'?'<span class="st-ok">●</span>':x==='h'?'<span class="st-mid">◐</span>':'<span style="color:#cbd5e1">○</span>'}</td>`}).join('')}<td><span class="lnk red" data-accroledel="${r}">✕</span></td></tr>`});
  h+=`</table><div class="note">● tillträde · ◐ delvis · ○ ej tillträde. Klicka i en ruta för att ändra.</div>
-  <div class="brow"><button class="b2" data-accroleadd="1">+ Ny roll</button><button class="b2" data-act="exportAcc">Skriv ut zonkarta</button></div></div>`;
+  <div class="brow"><button class="b2" data-accroleadd="1">+ Ny grupp</button><button class="b2" data-act="exportAcc">Skriv ut zonkarta</button></div></div>`;
  return h;
 }
 
@@ -1870,7 +1894,8 @@ $('#fImport').addEventListener('change',async e=>{
   doc.cur=doc.plans.length-n;st.sel.clear();commit();renderAll();toast(n+' plan'+(n>1?'er':'')+' importerade som nya flikar');
  }catch(err){alert('Kunde inte importera filen. Är det en sparad tävlingsplan (.json)?')}
 });
-function migrate(d){if(!d.stf4){if(d.flows&&!d.flows.some(f=>f.id==='evac'))d.flows.push({id:'evac',n:'Nödväg / utrymning',c:'#16a34a',dash:1});if(d.rules){for(const r of newRules())if(!d.rules.some(x=>x.type===r.type))d.rules.push(r)}d.stf4=1}
+function migrate(d){if(!d.zv){if(d.acc&&d.accRoles)convZones(d);if(d.rules&&!d.rules.some(r=>r.type==='zoneAccess'))d.rules.push(newRules().find(r=>r.type==='zoneAccess'));d.zv=1}
+ if(!d.stf4){if(d.flows&&!d.flows.some(f=>f.id==='evac'))d.flows.push({id:'evac',n:'Nödväg / utrymning',c:'#16a34a',dash:1});if(d.rules){for(const r of newRules())if(!d.rules.some(x=>x.type===r.type))d.rules.push(r)}d.stf4=1}
  for(const r of [{k:'L',n:'Lyftare',c:'#b91c1c'},{k:'P',n:'Publik',c:'#0ea5e9'}])if(d.roles&&!d.roles.some(x=>x.k===r.k))d.roles.push(r);
  if(!d.stf3){for(const pl of d.plans||[])for(const i of pl.items||[])if(i.type==='compPlat'&&!(i.props?.safety>0)){i.props=i.props||{};i.props.safety=100}d.stf3=1}
  if(!d.stf2&&d.checklist){for(const c of d.checklist)if(c.match?.type==='role'&&c.match.role==='KL'&&c.need===4)c.need=5;if(!d.checklist.some(c=>c.match?.type==='refctl'))d.checklist.push({id:uid(),grp:'Tävlingsutrustning',match:{kind:'obj',type:'refctl'},need:4,label:'Domarkontroller (3 domare + jury)'})}d.stf2=1;
@@ -1912,7 +1937,7 @@ const NICE=[20,25,50,75,100,125,150,200,250,300,400,500,750,1000,1250,1500,2000,
 let ex=null;
 function defaultExport(){return {fmt:'A3',orient:'land',scale:'fit',area:'all',layers:LAYERS.map(l=>l[0]).filter(k=>doc.layers[k].v&&!['cmts','underlay'].includes(k)),mode:'together',presets:[],legend:true,title:true,scalebar:true,grid:false,inv:false,doors:false,check:false,accm:false,file:'pdf',bdims:true,allLast:true,kolli:false}}
 const BUILTIN_PRESETS=[
- {id:'p-all',n:'Översikt',layers:['rooms','doors','zones','platforms','equip','furn','people','tech','flows','labels']},
+ {id:'p-all',n:'Översikt',layers:['rooms','doors','acc','platforms','equip','furn','people','tech','flows','labels']},
  {id:'p-tv',n:'TV-produktion',layers:['rooms','doors','platforms','tech','cones','power','labels']},
  {id:'p-build',n:'Uppbyggnad',layers:['rooms','doors','platforms','equip','furn','power','dims','labels']},
  {id:'p-safe',n:'Säkerhet & utrymning',layers:['rooms','doors','safety','labels']},
@@ -2177,13 +2202,14 @@ function defRules(){return [...stfRules(),
  {id:uid(),type:'cam',n:'Kamerorna har plattformen i bild',on:true},
  {id:uid(),type:'seatC',n:'Publikens sikt mot plattformen (C-värde)',min:6,pct:90,on:true},
  {id:uid(),type:'seatScreen',n:'Publiken kan läsa en storbildsskärm',pct:90,on:true},...newRules()];}
-function newRules(){return [{id:uid(),type:'safety',n:'Nödutgångar, nödvägar och säkerhetsutrustning',on:true},{id:uid(),type:'kolliStore',n:'Kollin som beställs har en förvaringsplats',on:true}]}
+function newRules(){return [{id:uid(),type:'zoneAccess',n:'Personer och flöden är i zoner där de har behörighet',on:true},{id:uid(),type:'safety',n:'Nödutgångar, nödvägar och säkerhetsutrustning',on:true},{id:uid(),type:'kolliStore',n:'Kollin som beställs har en förvaringsplats',on:true}]}
 function evalRules(){
  const L=items(),tp=platformTarget(L),out=[],sc=sightCtx(L);
  for(const r of doc.rules||[]){
   const res={r,status:'na',text:'',lines:[],ids:[],det:[],polys:[]};out.push(res);
   if(!r.on){res.status='off';res.text='Avstängd';continue}
   if(r.type==='safety'){evalSafety(res,L);continue}
+  if(r.type==='zoneAccess'){evalAccess(res,L);continue}
   if(r.type==='kolliStore'){evalKolli(res,L);continue}
   if(!tp&&r.type!=='seatScreen'){res.text='Ingen tävlingsplattform i planen';continue}
   const T0=tp?targetPt(tp,L):null;
@@ -2231,8 +2257,8 @@ function itemName(i){
    if(i.type==='text')return 'Text: '+i.props.text;
    if(i.type==='seats')return (i.label?i.label+' · ':'')+`Stolsblock ${i.props.rows}×${i.props.cols}`;
    return i.label?`${i.label} · ${t}`:t}
-  case 'room':return 'Rum: '+(i.name||'');case 'door':return /^dörr/i.test(i.label||'')?i.label:'Dörr '+(i.label||'');
-  case 'zone':return 'Yta: '+(i.name||i.zk);case 'acc':return 'Ackr.zon '+accOf(i.zone).n;case 'flow':return 'Flöde: '+flowOf(i.ft).n;
+  case 'room':return 'Yta: '+(i.name||'');case 'door':return /^dörr/i.test(i.label||'')?i.label:'Dörr '+(i.label||'');
+  case 'zone':return 'Yta: '+(i.name||i.zk);case 'acc':return 'Zon '+accOf(i.zone).n+' '+accOf(i.zone).t;case 'flow':return 'Flöde: '+flowOf(i.ft).n;
   case 'cable':return 'Kabel';case 'dim':return 'Mått '+fmt(hyp(i.b[0]-i.a[0],i.b[1]-i.a[1]))+' cm';case 'cmt':return 'Kommentar: '+(i.text||'').slice(0,40);
   case 'check':return 'Kontrollpunkt';case 'callout':return 'Etikett: '+String(i.text||'').split('\n')[0];
  }
@@ -2406,6 +2432,23 @@ function objsPanel(){
 /* =========================================================
    KONTROLLER (SIKT & AVSTÅND)
    ========================================================= */
+function accTags(zoneId){const zi=doc.acc.findIndex(a=>a.id===zoneId);if(zi<0)return [];return doc.accRoles.filter(r=>(r[1][zi]||'0')!=='0').map(r=>r[0]+(r[1][zi]==='h'?' (delvis)':''))}
+const RGRP={L:'Atlet',C:'Coach',D:'Domare / jury',J:'Domare / jury',TK:'Tekn. kontrollant / klovare',KL:'Tekn. kontrollant / klovare',CM:'Funktionär',TS:'Tävlingssekr. / speaker / tidtagare',SP:'Tävlingssekr. / speaker / tidtagare',T:'Tävlingssekr. / speaker / tidtagare',F:'Funktionär','+':'Läkare / sjukvård',P:'Publik'};
+const FGRP={atl:'Atlet',coach:'Coach',dom:'Domare / jury',funk:'Funktionär',pub:'Publik',media:'Media',dop:'Atlet'}; // dopingeskorten följer lyftaren
+function evalAccess(res,L){
+ const Z=L.filter(i=>i.kind==='acc');if(!Z.length){res.text='Inga zoner ritade';return}
+ let bad=0,warn=0,n=0;const seen=new Set();
+ const chk=(who,g,x,y,id)=>{const gi=doc.accRoles.findIndex(r=>r[0]===g);if(gi<0)return;
+  for(const z of Z){if(!inPoly(x,y,z.pts))continue;const k=id+'|'+z.zone;if(seen.has(k))continue;seen.add(k);const zi=doc.acc.findIndex(a=>a.id===z.zone);if(zi<0)continue;const lv=doc.accRoles[gi][1][zi]||'0';if(lv==='1')continue;
+   const zd=doc.acc[zi];if(lv==='h')warn++;else bad++;res.ids.push(id);res.det.push({ok:false,sev:lv==='h'?'bör':undefined,t:`${who} är i zon ${zd.n} (${zd.t}), men ${g} har ${lv==='h'?'bara delvis':'inte'} tillträde`})}};
+ for(const o of L){
+  if(o.type==='role'){const g=RGRP[o.props.role];if(!g)continue;n++;chk(o.label||roleOf(o.props.role).n,g,o.x,o.y,o.id)}
+  else if(o.type==='seats'){n++;chk(o.label||'Stolsblock','Publik',o.x,o.y,o.id)}
+  else if(o.kind==='flow'&&FGRP[o.ft]){n++;const nm='Flödet '+flowOf(o.ft).n;for(let i=0;i<o.pts.length-1;i++){const a=o.pts[i],b=o.pts[i+1],k=Math.max(1,Math.ceil(hyp(b[0]-a[0],b[1]-a[1])/40));for(let j=0;j<=k;j++){const t=j/k;chk(nm,FGRP[o.ft],a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,o.id)}}}
+ }
+ res.status=bad?'bad':warn?'warn':'ok';
+ res.text=bad||warn?`${bad+warn} ${bad+warn>1?'fall':'fall'} där någon är i en zon utan full behörighet`:`${n} personer, stolsblock och flöden kontrollerade – alla har behörighet`;
+}
 function evalSafety(res,L){
  const cnt=t=>L.filter(i=>i.type===t).length,ex=L.filter(d=>d.kind==='door'&&d.exit),ev=L.filter(f=>f.kind==='flow'&&f.ft==='evac'),add=(ok,t,sev)=>res.det.push({ok,t,sev});
  add(ex.length>0,ex.length?`${ex.length} ${ex.length>1?'nödutgångar':'nödutgång'}`:'Ingen dörr är markerad som nödutgång');
@@ -2669,7 +2712,7 @@ function build3D(){
    const cuts=[];for(const d of doors){const q=segDist(d.x,d.y,a[0],a[1],b[0],b[1]);if(q.d<wt)cuts.push([q.t*len-d.w/2,q.t*len+d.w/2])}
    cuts.sort((x,y)=>x[0]-y[0]);let pos=0;const pcs=[];for(const [c0,c1] of cuts){if(c0>pos)pcs.push([pos,c0,0,Hh]);pcs.push([Math.max(0,c0),Math.min(len,c1),210,Hh]);pos=Math.max(pos,c1)}if(pos<len)pcs.push([pos,len,0,Hh]);
    for(const [p0,p1,z0,z1] of pcs){if(p1-p0<1||z1-z0<1)continue;const mid=(p0+p1)/2,m=new TH.Mesh(box(p1-p0,z1-z0,wt),mat(c||'#94a3b8',c?.78:.32));m.position.set(a[0]+Math.cos(ang)*mid,(z0+z1)/2,a[1]+Math.sin(ang)*mid);m.rotation.y=-ang;walls.add(m)}}
- if(vis('zones'))for(const z of L.filter(i=>i.kind==='zone')){const sh=new TH.Shape(z.pts.map(p=>new TH.Vector2(p[0],p[1])));const g=new TH.ShapeGeometry(sh);g.rotateX(Math.PI/2);const m=new TH.Mesh(g,mat(z.c||ZCOL[z.zk]||'#64748b',.18));m.position.y=1;scene.add(m)}
+ if(vis('acc'))for(const z of L.filter(i=>i.kind==='acc')){const sh=new TH.Shape(z.pts.map(p=>new TH.Vector2(p[0],p[1])));const g=new TH.ShapeGeometry(sh);g.rotateX(Math.PI/2);const m=new TH.Mesh(g,mat(accOf(z.zone).c||'#64748b',.18));m.position.y=1;scene.add(m)}
  const seatCol=st.seatMode?new Map(seatEval(st.seatMode).map(s=>[s.id,s.col])):null;
  for(const o of L){
   if(o.kind!=='obj'||!vis(layerOf(o)))continue;const base=objBase(o,L),h=objH(o,L),d=dimsOf(o),p=o.props||{};let g;
@@ -2932,7 +2975,7 @@ function evalSTF(r,res,L){
    const lo=Math.min(sH,S([side.x,side.y]))-30,hi=Math.max(sH,S([side.x,side.y]))+30,ok=sJ>=lo&&sJ<=hi;
    add(ok,ok?`Juryn sitter mellan huvuddomaren och ${nm(side)} på lyftarens sida${srcTxt}`:`Juryn ska sitta mellan huvuddomaren och ${nm(side)} (på den sida där lyftaren går upp)`,'ska');break}
   case 'stf_secr':{
-   const ts=L.filter(i=>i.type==='role'&&['TS','SP','T'].includes(i.props.role)),z=L.find(i=>i.kind==='zone'&&i.zk==='Sekretariat');
+   const ts=L.filter(i=>i.type==='role'&&['TS','SP','T'].includes(i.props.role)),z=L.find(i=>(i.kind==='room'&&i.rk==='Sekretariat'||i.kind==='zone'&&i.zk==='Sekretariat'));
    const p=ts.length?[ts.reduce((s,o)=>s+o.x,0)/ts.length,ts.reduce((s,o)=>s+o.y,0)/ts.length]:z?centroid(z.pts):null;
    if(!p){add(false,'Inget sekretariat (roll eller yta) i planen');break}ts.forEach(o=>res.ids.push(o.id));
    if(!entry){add(false,'Lyftarens sida är okänd. Placera symbolen Lyftarens ingång, rita en flödespil för atleter fram till flaket eller placera en trappa vid sidan av podiet');break}
@@ -2947,7 +2990,7 @@ function evalSTF(r,res,L){
    add(!!ch&&ch.d<=(r.max??500),ch?`Närmaste magnesium står ${fmt(ch.d/100,1)} m från flaket`:'Ingen magnesiumbehållare utplacerad');if(ch)res.ids.push(ch.o.id);break}
   case 'stf_clock3':{
    const cl=L.filter(i=>i.type==='tv'&&isClock(i)),warm=roomsOf(L,['Uppvärmning','Träningshall']),seats=seatList(L),T0=targetPt(tp,L);
-   const z=L.find(i=>i.kind==='zone'&&i.zk==='Sekretariat'),ts=L.filter(i=>i.type==='role'&&['TS','SP','T'].includes(i.props.role));
+   const z=L.find(i=>(i.kind==='room'&&i.rk==='Sekretariat'||i.kind==='zone'&&i.zk==='Sekretariat')),ts=L.filter(i=>i.type==='role'&&['TS','SP','T'].includes(i.props.role));
    cl.forEach(t=>res.ids.push(t.id));
    const a=cl.filter(t=>inRooms([t.x,t.y],warm));add(a.length>0,a.length?`I uppvärmningen: ${a.map(nm).join(', ')}`:'Ingen skärm med tävlingsklockan i uppvärmningslokalen');
    const b=cl.filter(t=>(seats.length&&seats.filter(s=>coneHas(t,[s.x,s.y])).length>=seats.length*.5)||ts.some(o=>coneHas(t,[o.x,o.y]))||(z&&coneHas(t,centroid(z.pts))));
@@ -3429,7 +3472,7 @@ function owlPanel(){
  return h;
 }
 function owlKit(){
- const L=items(),R=owlReq(),tsr=L.filter(i=>i.type==='role'&&['TS','SP','T'].includes(i.props.role)),z=L.find(i=>i.kind==='zone'&&i.zk==='Sekretariat');
+ const L=items(),R=owlReq(),tsr=L.filter(i=>i.type==='role'&&['TS','SP','T'].includes(i.props.role)),z=L.find(i=>(i.kind==='room'&&i.rk==='Sekretariat'||i.kind==='zone'&&i.zk==='Sekretariat'));
  const base=tsr.length?[tsr.reduce((s,o)=>s+o.x,0)/tsr.length,tsr.reduce((s,o)=>s+o.y,0)/tsr.length-120]:z?centroid(z.pts):[st.view.cx,st.view.cy];let k=0,added=[];
  for(const [n,c,need,pl] of R){if(!need||c>=need)continue;if(pl.type==='minipc')continue;for(let i=c;i<need;i++){const o=mkObj(pl.type,base[0]+(k%6)*70,base[1]+Math.floor(k/6)*70,{props:clone(pl.props||{})});if(pl.type==='refctl')o.label='D'+(i+1);items().push(o);added.push(o);k++}}
  const M=owlModel();for(const t of [...M.tvs.filter(t=>t.props.show!=='video'),...M.proj])if(M.driver.get(t.id)?.type!=='minipc'){const a=(t.rot||0)*Math.PI/180;const o=mkObj('minipc',t.x-Math.cos(a)*40,t.y-Math.sin(a)*40,{props:{conn:'wifi'}});items().push(o);added.push(o)}
@@ -3506,7 +3549,7 @@ function exampleDoc(){
  door([3150,1900],[3250,1900],'D4',R4,{lock:true,key:'Invägningsansvarig'});door([3800,1900],[3900,1900],'D5',R5,{lock:true,key:'Dopingkontrollant'});
  door([4400,1900],[4500,1900],'D6',R6,{lock:true,key:'Vaktmästare'});door([4290,2350],[4370,2350],'D7',R7);door([550,2600],[850,2600],'D8',R8,{ls:-1});
  door([2100,2600],[2220,2600],'D9',R9,{lock:true,key:'Pressansvarig'});door([0,1300],[0,1150],'Nödutgång',R1,{exit:true});door([800,3500],[1100,3500],'Huvudentré',R8,{lock:true,key:'Vaktmästare'});
- const zone=(zk,pts,name)=>L.push({id:uid(),kind:'zone',zk,name:name||zk,pts});
+ const zone=(zk,pts,name)=>{const n=convZoneItem({id:uid(),kind:'zone',zk,name:name||zk,pts},d);if(!(n.kind==='room'&&dupArea(n,L)))L.push(n)};
  zone('Publik',[[180,1590],[2560,1590],[2560,2440],[180,2440]]);zone('Atletzon',[[1800,130],[2700,130],[2950,380],[2950,1060],[1800,1060]]);
  zone('Sekretariat',[[130,300],[900,300],[900,760],[130,760]]);zone('Kamera',[[1200,2450],[1520,2450],[1520,2570],[1200,2570]]);
  zone('Mediazon',[[1850,2650],[2950,2650],[2950,3250],[1850,3250]]);zone('Sponsor',[[180,2460],[1180,2460],[1180,2580],[180,2580]]);
@@ -3562,7 +3605,7 @@ function exampleDoc(){
  // mått + kommentarer
  L.push({id:uid(),kind:'dim',a:[1360,860],b:[1360,1260],off:-60});
  L.push({id:uid(),kind:'cmt',x:2330,y:2010,author:'Anna',text:'Behöver vi en reserverad rad för lagledare här? Flytta publiken två rader bakåt?',time:new Date().toISOString(),done:false,replies:[]});
- d.layers.acc.v=false;d.layers.power.v=false;d.layers.owl.v=false;
+ d.layers.power.v=false;d.layers.owl.v=false;
  // plan B: kopia
  const B=clone(P);B.id=uid();B.name='Plan B · Söndag';B.build=undefined;const map={};B.items.forEach(i=>{const o2=i.id;i.sid=i.sid||o2;i.id=uid();map[o2]=i.id});B.items.forEach(i=>{if(i.room)i.room=map[i.room]});d.plans.push(B);
  doc=prevDoc;return d;
