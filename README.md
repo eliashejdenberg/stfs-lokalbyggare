@@ -158,6 +158,7 @@ Alla syns i 3D och räknas i packlistan.
 - Exportkombinationen *Säkerhet & utrymning* skriver ut rum, dörrar och det nya lagret.
 
 ## Förvaring av kollin
+- **Hylla:** under *Förvaring & kollin* i biblioteket finns en fristående hylla (76,5 × 39 cm, 146,5 cm hög). Bredd och djup ändras i egenskaperna eller med handtagen, höjden under *Höjd & uppbyggnad* och antalet hyllplan i hyllans egenskaper. Den syns i 3D och räknas i packlistan.
 - Lagret **Förvaring & kollin** innehåller SM-kittets kollin som lådor i ritningen. Välj kollinummer i egenskaperna. Måtten hämtas då från kollilistan.
 - Kontrollen **Kollin som beställs har en förvaringsplats** listar varje kolli som planen kräver. Den är inte godkänd förrän varje sådant kolli ligger utlagt i ritningen. Kollin som ligger utlagda men inte behövs markeras med !.
 - **Lägg ut saknade kollin** (under Kontroller eller under Packlista → Kollin att beställa) lägger ut alla saknade kollin i rum som heter eller är av typen Förråd. Saknas förråd hamnar de till höger om lokalen. Dra dem sedan dit de ska stå.
