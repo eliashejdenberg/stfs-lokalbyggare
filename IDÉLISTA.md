@@ -75,3 +75,9 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 ## 16. Numrering och namn när ett rum skapas
 - Varje nytt rum får automatiskt ett nummer, till exempel Rum 1, Rum 2 och så vidare.
 - När rummet har ritats öppnas en ruta som frågar vad rummet ska heta. Numret står förifyllt, så det räcker att trycka Enter för att behålla det.
+
+## 17. Flera våningar, loft, trappor och läktare
+- En plan ska kunna ha flera våningsplan, till exempel entréplan, loft och övervåning, som ritas var för sig men visas tillsammans i 3D.
+- Trappor och hissar kopplar ihop våningsplanen. Flöden och nödvägar ska kunna gå mellan våningar.
+- Läktare i idrottshallar ska kunna ritas med lutning (stigning per rad) och med ingångar från ett annat våningsplan, till exempel från en övre korridor.
+- Siktkontrollerna ska räkna med läktarens höjd och lutning.
