@@ -122,6 +122,12 @@ Rum och ytor är nu samma sak: **Ytor**. Det som tidigare var ytor (publik, atle
 - **Behörighetskontroll:** *Kontroller* varnar när en person, en publikplats eller ett flöde ligger i en zon där gruppen inte har tillträde. *Delvis* ger en lägre varning.
 - **Gamla planer** konverteras automatiskt när de öppnas: Publik → zon P, Atletzon → zon 2, Coachyta → en ny zon *Coachyta*, funktionsytor (kafeteria, sekretariat m.fl.) → ytor utan väggar och Mediazon → ytan *Media / Press*. Dopingeskortens flöde räknas som atlet.
 
+## Stångförvaring och boxar
+Under *Lyftutrustning* i biblioteket finns:
+- **Stångförvaring vertikal:** trälåda 55 × 55 cm, 20,8 cm hög, för 8 stänger stående (Eleiko Vertical Bar Storage). Antalet stänger väljs i egenskaperna.
+- **Stånghållare på vägg:** 78 cm hög, 6 cm bred och 11 cm djup, för 6 stänger liggande (Strength Shop Gun Rack). Den fäster på närmaste vägg, och ritningen visar 220 cm väggyta för stängerna. Höjd till underkant och antal stänger väljs i egenskaperna.
+- **Jerkboxar** (90 cm höga) och **pullboxar** (36 cm höga) i par. Varje box är 105 × 55 cm (Eleiko). Avståndet mellan boxarna väljs i egenskaperna, och från början är det 105 cm.
+
 ## Konditionsutrustning och hyllor
 Under *Träningshall* i biblioteket finns:
 - roddmaskin (RowErg), med en switch i egenskaperna: liggande (244 × 61 cm, 36 cm hög, streckad ram för rekommenderat golvutrymme 274 × 122 cm) till vänster, stående (64 × 84 cm, 244 cm hög) till höger
