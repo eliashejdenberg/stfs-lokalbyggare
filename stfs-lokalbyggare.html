@@ -292,7 +292,7 @@ function convZones(d){
 const PLATECOL={25:'#ef1c1c',20:'#1c1cd6',15:'#f5e50a',10:'#16a34a',5:'#f8fafc',2.5:'#ef1c1c',2:'#1c1cd6',1.5:'#f5e50a',1:'#16a34a',0.5:'#f8fafc'};
 const BUMPER={25:7,20:6,15:5,10:4};
 const CHANGEH={5:23,2.5:21,2:19,1.5:17.5,1:16,0.5:13.5};
-const DEF_CABLES=()=>[{id:'eth',n:'Ethernet',c:'#2563eb'},{id:'el',n:'El',c:'#f59e0b'},{id:'hdmi',n:'HDMI',c:'#ea580c'},{id:'other',n:'Övriga',c:'#64748b'}];
+const DEF_CABLES=()=>[{id:'eth',n:'Ethernet',c:'#2563eb'},{id:'el',n:'El',c:'#f59e0b'},{id:'hdmi',n:'HDMI',c:'#ea580c'},{id:'usb',n:'USB',c:'#7c3aed'},{id:'audio',n:'Ljud',c:'#16a34a'},{id:'other',n:'Övriga',c:'#64748b'}];
 const PALETTE=['#2563eb','#16a34a','#ea580c','#ca8a04','#9333ea','#0891b2','#dc2626','#db2777','#0d9488','#7c3aed','#65a30d','#475569'];
 
 /* ---------------- ritfunktioner (lokala koordinater, centrerat) ---------------- */
@@ -569,6 +569,17 @@ function centroid(p){let a=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const[x0,y0]=
 function cableHost(x,y,not){let best=null,ba=1e18;for(const o of items()){if(o.kind!=='obj'||o.id===not||['text','entry','seats','carpet','drape'].includes(o.type)||!doc.layers[layerOf(o)]?.v)continue;if(!inPoly(x,y,corners(o,8)))continue;const d=dimsOf(o),a=d.w*d.h;if(a<ba){ba=a;best=o}}return best}
 function edgePt(o,q){const d=dimsOf(o),c=Math.cos(-(o.rot||0)*R),sn=Math.sin(-(o.rot||0)*R),dx=q[0]-o.x,dy=q[1]-o.y,lx=dx*c-dy*sn,ly=dx*sn+dy*c,k=Math.min(Math.abs(lx)>1e-6?d.w/2/Math.abs(lx):1e9,Math.abs(ly)>1e-6?d.h/2/Math.abs(ly):1e9);if(k>=1)return [o.x,o.y];const ex=lx*k,ey=ly*k,c2=Math.cos((o.rot||0)*R),s2=Math.sin((o.rot||0)*R);return [Math.round((o.x+ex*c2-ey*s2)*10)/10,Math.round((o.y+ex*s2+ey*c2)*10)/10]}
 function cableEnd(it,end){const k=end?'b':'a',o=it[k]&&byId(it[k]);if(it[k]&&!o){delete it[k];return null}return o}
+function cableLen(it){let L=0;for(let i=1;i<it.pts.length;i++)L+=hyp(it.pts[i][0]-it.pts[i-1][0],it.pts[i][1]-it.pts[i-1][1]);return L}
+function cableM(it){return Math.ceil(cableLen(it)/100)+3}
+function cableMenu(){modal(`<div class="mhead">Vilken kabel?</div><div class="mbody" style="width:340px">`+doc.cables.map(c=>`<button class="b2" data-cpick="${c.id}" style="display:flex;align-items:center;gap:10px;width:100%;margin:4px 0;padding:9px 10px;text-align:left;${st.cableType===c.id?'border-color:#3b82f6;background:#eff6ff':''}"><svg width="40" height="10"><line x1="4" y1="5" x2="36" y2="5" stroke="${c.c}" stroke-width="4" ${c.solid?'':'stroke-dasharray="7 4"'}/><rect x="0" y="1" width="8" height="8" rx="2" fill="#fff" stroke="${c.c}" stroke-width="2"/><rect x="32" y="1" width="8" height="8" rx="2" fill="#fff" stroke="${c.c}" stroke-width="2"/></svg><b>${esc(c.n)}</b></button>`).join('')+`<div class="note">Klicka sedan på de två objekt som ska kopplas ihop. Fler kabeltyper skapar du under fliken <b>Lager</b>, under El &amp; kablar.</div></div><div class="mfoot"><button class="b2" data-m="close">Avbryt</button></div>`)}
+function cableClick(w){const o=cableHost(w[0],w[1]);
+ if(!o){toast(st.cpick?'Klicka på objektet som kabeln ska gå till':'Klicka på ett objekt, till exempel en dator, router, skärm eller ett eluttag');return}
+ if(!st.cpick||!byId(st.cpick)){st.cpick=o.id;renderCanvas();renderRight();return}
+ if(o.id===st.cpick)return;
+ const A=byId(st.cpick),B=o,pts=[[A.x,A.y]];if(Math.abs(B.x-A.x)>5&&Math.abs(B.y-A.y)>5)pts.push([B.x,A.y]);pts.push([B.x,B.y]);
+ const it={id:uid(),kind:'cable',ct:cableOf(st.cableType).id,a:A.id,b:B.id,pts};items().push(it);st.cpick=null;syncCables();
+ setTool('select');st.sel=new Set([it.id]);st.rtab='props';commit();renderAll();
+ toast(`${cableOf(it.ct).n}: ${itemName(A)} → ${itemName(B)} · ${cableM(it)} m inkl. 3 m buffert. Dra i kabelns punkter för att lägga den längs golvet.`)}
 function syncCables(){for(const it of items()){if(it.kind!=='cable'||(!it.a&&!it.b))continue;const n=it.pts.length;if(st.drag?.h==='vtx'&&st.drag.it===it)continue;
  const A=cableEnd(it,0),B=cableEnd(it,1);if(A)it.pts[0]=edgePt(A,n>2?it.pts[1]:(B?[B.x,B.y]:it.pts[1]));if(B)it.pts[n-1]=edgePt(B,n>2?it.pts[n-2]:(A?[A.x,A.y]:it.pts[0]))}}
 function cableAttach(it,end){const k=end?'b':'a',p=it.pts[end?it.pts.length-1:0],o=cableHost(p[0],p[1],it[end?'a':'b']);if(o)it[k]=o.id;else delete it[k];syncCables();return o}
@@ -739,7 +750,7 @@ function rFlow(f){
  const pts=f.pts.map(p=>p.join(',')).join(' ');
  return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="60" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${ft.c}" stroke-opacity=".85" stroke-width="${f.sw||22}" stroke-linejoin="round" stroke-linecap="round" ${ft.dash?'stroke-dasharray="55 32"':''} marker-end="url(#m-${ft.id})"/></g>`;
 }
-function rCable(f){const t=cableOf(f.ct),pts=f.pts.map(p=>p.join(',')).join(' '),a=f.pts[0],b=f.pts[f.pts.length-1];return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="40"/><polyline points="${pts}" fill="none" stroke="${t.c}" stroke-width="6" ${t.solid?'':'stroke-dasharray="18 12"'} stroke-linejoin="round"/>${[[a,f.a],[b,f.b]].map(([p,on])=>on?`<rect x="${p[0]-9}" y="${p[1]-9}" width="18" height="18" rx="3" fill="#fff" stroke="${t.c}" stroke-width="5"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${t.c}"/>`).join('')}</g>`}
+function rCable(f){const t=cableOf(f.ct),pts=f.pts.map(p=>p.join(',')).join(' '),a=f.pts[0],b=f.pts[f.pts.length-1];let li=0,lm=-1;for(let i=1;i<f.pts.length;i++){const l=hyp(f.pts[i][0]-f.pts[i-1][0],f.pts[i][1]-f.pts[i-1][1]);if(l>lm){lm=l;li=i}}const mp=[(f.pts[li-1][0]+f.pts[li][0])/2,(f.pts[li-1][1]+f.pts[li][1])/2];return `<g data-id="${f.id}">`+(lm>60?T(mp[0],mp[1]-12,cableM(f)+' m',{fs:22,fw:800,fill:t.c,hw:6}):'')+`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="40"/><polyline points="${pts}" fill="none" stroke="${t.c}" stroke-width="6" ${t.solid?'':'stroke-dasharray="18 12"'} stroke-linejoin="round"/>${[[a,f.a],[b,f.b]].map(([p,on])=>on?`<rect x="${p[0]-9}" y="${p[1]-9}" width="18" height="18" rx="3" fill="#fff" stroke="${t.c}" stroke-width="5"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${t.c}"/>`).join('')}</g>`}
 function rDim(d){return `<g data-id="${d.id}"><line x1="${d.a[0]}" y1="${d.a[1]}" x2="${d.b[0]}" y2="${d.b[1]}" stroke="transparent" stroke-width="40"/>`+dimLine(d.a,d.b,fmt(hyp(d.b[0]-d.a[0],d.b[1]-d.a[1]))+' cm',d.off||0,'#db2777')+'</g>'}
 function rCmt(c,i){return `<g data-id="${c.id}" transform="translate(${c.x} ${c.y})" opacity="${c.done?.45:1}"><path d="M0 0C-50 -50 -55 -110 0 -110C55 -110 50 -50 0 0Z" fill="${c.done?'#94a3b8':'#f43f5e'}" stroke="#fff" stroke-width="6"/>${T(0,-55,String(i+1),{fs:46,fw:800,fill:'#fff',halo:false})}</g>`}
 function rUnderlay(u,ctx){
@@ -858,6 +869,11 @@ function renderDraft(px){
   if(st.drag?.type==='prot')s+=pill(P0[0],P0[1]-60*px,`${Math.round(st.place.rot||0)}°`,px,'#7c3aed');
   s+=`<g opacity=".6" pointer-events="none">${items.map(it=>it.kind==='obj'?rObj(it):it.kind==='room'?rRoom(it,{}):it.kind==='zone'?rZone(it,{}):'').join('')}</g>`;
  }
+ if(st.tool==='cable'&&st.mouseIn){const c=cableOf(st.cableType).c,hv=cableHost(m[0],m[1]),pk=st.cpick&&byId(st.cpick);
+  const ring=(o,w2)=>`<polygon points="${corners(o,10).map(q=>q.join(',')).join(' ')}" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-width="${w2*px}" pointer-events="none"/>`;
+  if(pk){s+=ring(pk,4);const e2=hv&&hv!==pk?[hv.x,hv.y]:m;s+=`<polyline points="${pk.x},${pk.y} ${e2[0]},${pk.y} ${e2[0]},${e2[1]}" fill="none" stroke="${c}" stroke-width="${3*px}" stroke-dasharray="${8*px} ${6*px}" pointer-events="none"/>`}
+  if(hv&&hv!==pk)s+=ring(hv,2.5);
+  s+=pill(m[0],m[1]-30*px,pk?'Klicka på objekt 2'+(hv&&hv!==pk?': '+itemName(hv):''):'Klicka på objekt 1'+(hv?': '+itemName(hv):''),px,c)}
  if(d&&d.pts){
   const pts=[...d.pts]; const closedTool=['room','zone','acc'].includes(st.tool);
   const col=st.tool==='flow'?flowOf(st.flowType).c:st.tool==='cable'?cableOf(st.cableType).c:st.tool==='acc'?accOf(st.accZone).c:st.tool==='zone'?ZCOL[st.zoneKind]:'#2563eb';
@@ -961,10 +977,11 @@ function doPlace(x,y){
 }
 function setTool(t,opt){
  if(st.draft&&t!==st.tool) finishDraft(true);
- st.doorExit=false;
+ st.doorExit=false;st.cpick=null;
  st.tool=t;st.place=t==='place'?opt:null;if(['room','zone','acc','flow','cable','place','door','measure','calib','callout','wall','split'].includes(t))st.rtab='props';st.draft=null;st.calib=t==='calib'?{pts:[]}:null;st.typeBuf='';
  cv.classList.toggle('pan',t==='pan');cv.classList.toggle('cross',!['select','pan'].includes(t));
  renderLeft();renderRight();renderCanvas();
+ if(t==='cable'&&!opt?.noMenu)setTimeout(cableMenu,0);
 }
 
 /* =========================================================
@@ -980,6 +997,7 @@ svg.addEventListener('pointerdown',e=>{
  const t=st.tool;
  if(t==='select') return selDown(e,w);
  if(t==='place'){const p=snapPt(w,e);doPlace(p[0],p[1]);if(!e.shiftKey){st.placeKey='';setTool('select');renderAll()}return}
+ if(t==='cable'){cableClick(w);return}
  if(['room','zone','acc','flow','cable','wall','split'].includes(t)){
   const prev=st.draft?.pts?.[st.draft.pts.length-1];const p=snapPt(w,e,prev);
   if((t==='room'&&st.roomMode==='rect')||(t==='zone'&&st.roomMode==='rect')||(t==='acc'&&st.roomMode==='rect')){st.draft={pts:[p],rect:true};st.drag={type:'rectdraft'};renderCanvas();return}
@@ -1367,6 +1385,7 @@ function toolPanel(){
  }
  if(t==='wall') return `<div class="sec"><div style="font-weight:700;font-size:14px">Rita fristående vägg</div>${F.num('Tjocklek','@wallT',st.wallT||12,'cm')}${F.num('Höjd','@wallH',st.wallH||250,'cm')}<div class="note">Klicka väggens startpunkt och sedan fler punkter. <b>Dubbelklicka</b> eller <b>Enter</b> avslutar. Skriv en längd med tangentbordet och tryck Enter för exakt mått. <b>Shift</b> låser vinkeln till 15°. Väggen snäpper till hela centimeter.</div></div>`;
  if(t==='split'){const ty=st.splitType||'open';return `<div class="sec"><div style="font-weight:700;font-size:14px">Dela rum</div><div class="h">Den nya gränsen blir</div><div class="seg"><button data-splt="open" class="${ty==='open'?'on':''}">Gräns utan vägg</button><button data-splt="wall" class="${ty==='wall'?'on':''}">Vägg</button></div><div class="note">Klicka en punkt på rummets vägg, eventuellt brytpunkter inne i rummet, och sist en punkt på en annan vägg i samma rum. Rummet delas då i två rum med eget namn, egen yta och egen rumstyp.<br><br>Du kan också rita ett rum <b>inuti</b> ett annat. Det yttre rummet räknar då bara den fria ytan.</div></div>`}
+ if(t==='cable'){const c=cableOf(st.cableType),pk=st.cpick&&byId(st.cpick);return `<div class="sec"><div style="font-weight:700;font-size:14px">Dra kabel</div><div class="row"><span class="lbl">Kabeltyp</span><b style="color:${c.c}">${esc(c.n)}</b></div><div class="brow"><button class="b2" data-act2="cablemenu">Byt kabeltyp</button></div><ol style="font-size:12px;padding-left:18px;margin:8px 0"><li${pk?' style="color:#16a34a"':''}>Klicka på det första objektet${pk?': <b>'+esc(itemName(pk))+'</b> ✓':''}</li><li>Klicka på det andra objektet</li><li>Dra i kabelns punkter för att lägga den längs golvet</li></ol><div class="note">Längden avrundas uppåt till hela meter och får 3 m buffert. <b>Esc</b> avbryter.</div></div>`}
  if(t==='flow'||t==='cable'){
   h+=`<div class="sec"><div style="font-weight:700;font-size:14px">${t==='flow'?'Rita flöde':'Dra kabel'}</div>`;
   if(t==='flow') h+=`<div class="h">Flödestyp</div>`+doc.flows.map(f=>`<div class="layer" style="cursor:pointer;${st.flowType===f.id?'background:#eff6ff;border-radius:6px':''}" data-pickflow="${f.id}"><svg width="34" height="10" style="width:34px"><line x1="0" y1="5" x2="26" y2="5" stroke="${f.c}" stroke-width="4" ${f.dash?'stroke-dasharray="7 4"':''}/><path d="M24 0L34 5L24 10z" fill="${f.c}"/></svg><span class="n">${esc(f.n)}</span>${st.flowType===f.id?'✓':''}</div>`).join('');
@@ -1458,7 +1477,7 @@ function propsPanel(){
    <div class="brow"><button class="b2" data-act="revflow">Vänd riktning</button></div><div class="note">Dubbelklicka på linjen för att lägga till en brytpunkt. Alt-klicka på en punkt för att ta bort den.</div></div><div class="sec">${common()}</div>`;return h;
  }
  if(it.kind==='cable'){let L=0;for(let i=1;i<it.pts.length;i++)L+=hyp(it.pts[i][0]-it.pts[i-1][0],it.pts[i][1]-it.pts[i-1][1]);
-  return `<div class="sec"><div style="font-weight:700;font-size:14px">Kabel</div>${F.sel('Typ (underlager)','ct',cableOf(it.ct).id,doc.cables.map(c=>[c.id,c.n]))}${F.ro('Längd',fmt(L/100,1),'m')}${F.ro('Rekommenderad kabel',fmt(Math.ceil(L/100*1.15+1)),'m')}${F.ro('Från',cableEnd(it,0)?esc(itemName(cableEnd(it,0))):'– (fri ände)','')}${F.ro('Till',cableEnd(it,1)?esc(itemName(cableEnd(it,1))):'– (fri ände)','')}<div class="note">Dra en ände till ett objekt för att koppla den, eller bort från objektet för att lossa den. Dra i mittpunkterna för att leda om kabeln. Alt-klicka på en punkt för att ta bort den.</div></div><div class="sec">${common()}</div>`}
+  return `<div class="sec"><div style="font-weight:700;font-size:14px">Kabel</div>${F.sel('Typ (underlager)','ct',cableOf(it.ct).id,doc.cables.map(c=>[c.id,c.n]))}${F.ro('Uppmätt längd',fmt(L/100,1),'m')}${F.ro('Kabel att ta med',fmt(cableM(it)),'m')}<div class="muted" style="font-size:11px;margin:-2px 0 4px">Hela meter uppåt + 3 m buffert</div>${F.ro('Från',cableEnd(it,0)?esc(itemName(cableEnd(it,0))):'– (fri ände)','')}${F.ro('Till',cableEnd(it,1)?esc(itemName(cableEnd(it,1))):'– (fri ände)','')}<div class="note">Dra en ände till ett objekt för att koppla den, eller bort från objektet för att lossa den. Dra i mittpunkterna för att leda om kabeln. Alt-klicka på en punkt för att ta bort den.</div></div><div class="sec">${common()}</div>`}
  if(it.kind==='dim') return `<div class="sec"><div style="font-weight:700;font-size:14px">Mått</div>${F.ro('Avstånd',fmt(hyp(it.b[0]-it.a[0],it.b[1]-it.a[1])),'cm')}${F.num('Förskjutning','off',it.off||0,'cm')}<div class="brow"><button class="b2 red" data-act="del">Ta bort</button></div></div>`;
  if(it.kind==='check') return `<div class="sec"><div style="font-weight:700;font-size:14px">Kontrollpunkt</div><div class="muted">Ackrediteringskontroll</div>${F.text('Etikett','label',it.label||'')}<div class="brow"><button class="b2 red" data-act="del">Ta bort</button></div></div>`;
  if(it.kind==='cmt'){
@@ -1574,6 +1593,7 @@ $('#rbody').addEventListener('click',e=>{
   if(a==='renumwarm'){renumberWarm();return}
   if(a==='placekollis'){placeKollis(missingKollis());return}
   if(a==='splitroom'){setTool('split');return}
+  if(a==='cablemenu'){cableMenu();return}
   if(a==='wrot90'){const L=[...st.sel].map(byId).filter(Boolean);for(const w of L)if(w.kind==='wall'){const bb=bboxOf([w]),c=[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2];rotateItem(w,clone(w),c,90)}commit();renderAll();return}
   if(a==='closedraft')finishDraft();if(a==='canceldraft')finishDraft(true);return}
  const dp=t.closest('[data-delpt]');if(dp){const it=byId([...st.sel][0]);delPt(it,+dp.dataset.delpt);commit();renderAll();return}
@@ -1738,12 +1758,11 @@ function inventory(pl){
  {const pr=L.filter(i=>i.type==='platformRun');if(pr.length)add('Träningshall','Lyftplatser/skivstänger på podielängder',pr.reduce((s2,o)=>s2+runSlots(o).n,0),'platformRun')}
  {const fw=L.filter(i=>i.kind==='wall');if(fw.length)add('Möbler & avskärmning','Fristående väggar',fmt(fw.reduce((s2,w)=>s2+wallLen(w),0)/100,1),'wall','m')}
  {const so=L.filter(i=>i.type==='sofa');if(so.length)add('Träningshall','Sittplatser i soffor',so.reduce((s2,o)=>s2+Math.max(1,Math.floor(dimsOf(o).w/60)),0),'sofa')}
- try{for(const [k,v] of owlCables(pl))add('OWLCMS-kablar',k,v,'owlcable')}catch(e){}
  {const rc=L.filter(i=>i.type==='refctl');if(rc.length){const by={};rc.forEach(r=>{const k=REFSYS[r.props.sys]||'Övrigt';by[k]=(by[k]||0)+1});add('Teknik & el','Domarkontroller ('+Object.entries(by).map(([k,v])=>`${v}× ${k.toLowerCase()}`).join(', ')+')',rc.length,'refctl')}}
  for(const t of ['backdrop','rollup','beachflag','drape','carpet']) if(cnt(t)) add('Dekor & marknadsföring',TYPES[t].n,cnt(t),t);
  for(const t of ['firstaid','aed','extinguisher','firehose','exitsign']) if(cnt(t)) add('Sjukvård & säkerhet',TYPES[t].n,cnt(t),t);
  const tvs=L.filter(i=>i.type==='tv');if(tvs.length){const by={};tvs.forEach(t=>by[t.props.inch]=(by[t.props.inch]||0)+1);rows.at(-1)&&rows.find(r=>r.key==='tv')&&(rows.find(r=>r.key==='tv').n+=' ('+Object.entries(by).map(([k,v])=>`${v}× ${k}"`).join(', ')+')')}
- for(const ct of doc.cables){const cab=L.filter(i=>i.kind==='cable'&&cableOf(i.ct).id===ct.id).reduce((s,c)=>{let l=0;for(let i=1;i<c.pts.length;i++)l+=hyp(c.pts[i][0]-c.pts[i-1][0],c.pts[i][1]-c.pts[i-1][1]);return s+Math.ceil(l/100*1.15+1)},0);if(cab) add('Teknik & el',`Kabel: ${ct.n} (inkl. 15 % marginal)`,cab,'cable','m')}
+ for(const ct of doc.cables){const by={};L.filter(i=>i.kind==='cable'&&cableOf(i.ct).id===ct.id).forEach(c=>{const m=cableM(c);by[m]=(by[m]||0)+1});for(const m of Object.keys(by).map(Number).sort((a,b)=>a-b))add('Teknik & el',`Kabel: ${ct.n} ${m} m (inkl. 3 m buffert)`,by[m],'cable')}
  const roles={};L.filter(i=>i.type==='role').forEach(i=>roles[i.props.role]=(roles[i.props.role]||0)+1);
  for(const r of doc.roles) if(roles[r.k]) add('Personal (platser)',r.n,roles[r.k],'role:'+r.k);
  return rows;
@@ -1807,7 +1826,7 @@ function renderHint(){
  if(st.tool==='place')t='Klicka för att placera · håll höger musknapp och dra för att rotera (R = 15°) · Shift+klick placerar flera';
  else if(st.draft&&st.draft.pts)t='Klicka nästa punkt · skriv längd + Enter · Enter/dubbelklick avslutar · Esc avbryter';
  else if(['room','zone','acc'].includes(st.tool))t=st.roomMode==='rect'?'Dra en rektangel':'Klicka första hörnet';
- else if(st.tool==='flow'||st.tool==='cable'||st.tool==='wall')t='Klicka startpunkten';
+ else if(st.tool==='cable')t=st.cpick?'Klicka på objekt 2':'Klicka på objekt 1';else if(st.tool==='flow'||st.tool==='wall')t='Klicka startpunkten';
  else if(st.tool==='split')t='Klicka på en vägg där delningen ska börja';
  else if(st.tool==='door')t='Klicka på en vägg';
  else if(st.tool==='measure')t=st.draft?'Klicka slutpunkten':'Klicka startpunkten';
@@ -1845,7 +1864,7 @@ function resetHist(){hist=[snapshot()];hidx=0;st.dirty=false;st.sel.clear();updT
 let modalOk=null;
 function modal(html,ok,wide){const m=$('#modal');m.innerHTML=`<div class="mbox">${html}</div>`;m.classList.add('open');modalOk=ok;setTimeout(()=>m.querySelector('input:not([type=radio]):not([type=checkbox]),select')?.focus(),30)}
 function closeModal(){$('#modal').classList.remove('open');$('#modal').innerHTML='';modalOk=null}
-$('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){if(b.dataset.m==='ok'&&modalOk){const r=modalOk();if(r===false)return}closeModal();return}if(e.target.id==='modal')closeModal()});
+$('#modal').addEventListener('click',e=>{const cp=e.target.closest('[data-cpick]');if(cp){st.cableType=cp.dataset.cpick;closeModal();if(st.tool!=='cable')setTool('cable',{noMenu:1});renderAll();toast('Klicka på det första objektet');return}const b=e.target.closest('[data-m]');if(b){if(b.dataset.m==='ok'&&modalOk){const r=modalOk();if(r===false)return}closeModal();return}if(e.target.id==='modal')closeModal()});
 $('#modal').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&modalOk&&!$('#modal .exp')){e.preventDefault();$('#modal [data-m="ok"]')?.click()}});
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
 function settingsDialog(){
@@ -1917,6 +1936,7 @@ $('#fImport').addEventListener('change',async e=>{
  }catch(err){alert('Kunde inte importera filen. Är det en sparad tävlingsplan (.json)?')}
 });
 function migrate(d){if(!d.zv){if(d.acc&&d.accRoles)convZones(d);if(d.rules&&!d.rules.some(r=>r.type==='zoneAccess'))d.rules.push(newRules().find(r=>r.type==='zoneAccess'));d.zv=1}
+ if(!d.cab2){d.cab2=1;if(d.cables)for(const c of DEF_CABLES())if(!d.cables.some(x=>x.id===c.id))d.cables.splice(d.cables.length-1,0,c)}
  if(!d.stf4){if(d.flows&&!d.flows.some(f=>f.id==='evac'))d.flows.push({id:'evac',n:'Nödväg / utrymning',c:'#16a34a',dash:1});if(d.rules){for(const r of newRules())if(!d.rules.some(x=>x.type===r.type))d.rules.push(r)}d.stf4=1}
  for(const r of [{k:'L',n:'Lyftare',c:'#b91c1c'},{k:'P',n:'Publik',c:'#0ea5e9'}])if(d.roles&&!d.roles.some(x=>x.k===r.k))d.roles.push(r);
  if(!d.stf3){for(const pl of d.plans||[])for(const i of pl.items||[])if(i.type==='compPlat'&&!(i.props?.safety>0)){i.props=i.props||{};i.props.safety=100}d.stf3=1}
@@ -3451,13 +3471,7 @@ function owlModel(pl){
 }
 function owlName(o,M){if(M&&o.type==='minipc'&&!o.label){const e=[...M.driver].find(([,v])=>v===o),tv=e&&[...M.tvs,...M.proj].find(x=>x.id===e[0]);if(tv)return 'Mini PC ('+owlName(tv)+')'}if(o.type==='laptop')return (o.label?o.label+' · ':'')+'Dator '+(LAPNAME[o.props.role]||'');if(o.type==='tv')return o.label||('Skärm: '+((TVSHOW.find(x=>x[0]===o.props.show)||[])[1]||''));return o.label||itemName(o)}
 const OWLCOL={eth:'#2563eb',video:'#ea580c',usb:'#7c3aed',audio:'#16a34a',wifi:'#64748b'};
-function owlSvg(pl){
- const M=owlModel(pl);let s='';
- for(const l of M.links){const a=l.a,b=l.b,c=OWLCOL[l.kind],mid=[b.x,a.y];
-  s+=`<polyline points="${a.x},${a.y} ${mid[0]},${mid[1]} ${b.x},${b.y}" fill="none" stroke="${c}" stroke-width="${l.kind==='wifi'?4:7}" ${l.kind==='wifi'?'stroke-dasharray="14 12"':''} stroke-opacity="${l.kind==='wifi'?.6:.85}" stroke-linejoin="round" pointer-events="none"/>`;
-  if(l.kind!=='wifi'){const lx=(Math.abs(b.x-a.x)>Math.abs(b.y-a.y))?(a.x+b.x)/2:b.x,ly=(Math.abs(b.x-a.x)>Math.abs(b.y-a.y))?a.y:(a.y+b.y)/2;s+=`<g pointer-events="none">`+T(lx,ly-10,`${l.cable.replace(/ \(.*\)/,'')} ${fmt(l.std,l.std%1?1:0)} m`,{fs:34,fw:700,fill:l.ok?c:'#dc2626',hw:8})+'</g>'}}
- return s;
-}
+function owlSvg(pl){return ''}
 function owlReq(pl){
  const L=(pl||plan()).items,M=owlModel(pl),O=t=>L.filter(i=>i.kind==='obj'&&i.type===t),warm=roomsOf(L,['Uppvärmning','Träningshall']),seats=seatList(L);
  const pub=t=>seats.length?seats.filter(s=>coneHas(t,[s.x,s.y])).length>=seats.length*.5:true;
@@ -3489,17 +3503,18 @@ function owlIpPlan(pl){
  for(const x of M.keys)if(['raspberry','surfplatta','mobil'].includes(x.props.sys))rows.push([(x.label||'Domarkontroll')+' ('+(REFSYS[x.props.sys]||'')+')','192.168.1.'+(k++),x.props.sys==='raspberry'?'ethernet':'wifi',x.props.for==='jury'?'Jury':'Referee']);
  return rows;
 }
-function owlCables(pl){const m={};for(const l of owlModel(pl).links){if(l.kind==='wifi'||/Bluetooth/.test(l.cable))continue;const key=`${l.cable} ${fmt(l.std,l.std%1?1:0)} m`;m[key]=(m[key]||0)+1}return Object.entries(m).sort()}
+function owlCables(pl){const m={};for(const c of (pl||plan()).items.filter(i=>i.kind==='cable')){const key=`${cableOf(c.ct).n} ${cableM(c)} m`;m[key]=(m[key]||0)+1}return Object.entries(m).sort()}
+function hasCable(a,b,pl){return (pl||plan()).items.some(c=>c.kind==='cable'&&(c.a===a.id&&c.b===b.id||c.a===b.id&&c.b===a.id))}
 function owlPanel(){
  const R=owlReq(),M=owlModel();
- let h=`<div class="sec"><b style="font-size:13px">OWLCMS-upplägg · ${esc(plan().name)}</b><div class="note">Utrustning och kopplingar enligt OWLCMS (<a href="https://jflamy.github.io/owlcms4/#/010-RunningLocally/060-EquipmentSetup" target="_blank" rel="noopener">Equipment Setup</a>). Skärmarna kopplas till närmaste Mini PC, domarkontrollerna och ner-signalen till datorn vid klockan/beslutsskärmen. Kabeltypen väljs efter längden. Lagret <b>OWLCMS & nätverk</b> visar kopplingarna i ritningen.</div>
- <div class="brow"><button class="b2 pri" data-owl="kit">Placera det som saknas</button><button class="b2" data-owl="layer">${doc.layers.owl?.v?'Dölj':'Visa'} kopplingar</button></div></div>
+ let h=`<div class="sec"><b style="font-size:13px">OWLCMS-upplägg · ${esc(plan().name)}</b><div class="note">Utrustning och kopplingar enligt OWLCMS (<a href="https://jflamy.github.io/owlcms4/#/010-RunningLocally/060-EquipmentSetup" target="_blank" rel="noopener">Equipment Setup</a>). Skärmarna kopplas till närmaste Mini PC, domarkontrollerna och ner-signalen till datorn vid klockan/beslutsskärmen. Kablarna läggs inte in automatiskt: rita dem med verktyget <b>Kabel</b> under Teknik, el &amp; nätverk. Listan nedan visar vilka kopplingar som behövs och vilka som är ritade.</div>
+ <div class="brow"><button class="b2 pri" data-owl="kit">Placera det som saknas</button></div></div>
  <div class="sec"><div class="h" style="margin-top:0">Utrustning</div><table class="t">`;
  R.forEach(([n,c,need,pl],i)=>{const ok=c>=need,cls=ok?'':c?'mid':'bad';h+=`<tr class="${need?cls:''}"><td style="width:18px">${need?(ok?'<span class="st-ok">✓</span>':c?'<span class="st-mid">!</span>':'<span class="st-bad">✕</span>'):'<span class="muted">–</span>'}</td><td>${esc(n)}${!ok&&need?` · <span class="lnk" data-owlplace="${i}">Placera</span>`:''}</td><td class="r">${c}${need?' / '+need:''}</td></tr>`});
  h+=`</table></div>`;
  if(M.warn.length)h+=`<div class="sec" style="background:#fffbeb"><div class="h" style="margin-top:0;color:#b45309">Att åtgärda</div>${M.warn.map(w=>`<div style="font-size:11px;margin:2px 0">! ${esc(w)}</div>`).join('')}</div>`;
- h+=`<div class="sec"><div class="h" style="margin-top:0">Kopplingar (${M.links.length})</div>${M.links.map(l=>`<div style="font-size:11px;margin:3px 0;display:flex;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:${OWLCOL[l.kind]};flex:none;margin-top:2px"></span><span style="flex:1">${esc(owlName(l.a,M))} → ${esc(owlName(l.b,M))}<br><span class="muted">${esc(l.cable)}${l.kind!=='wifi'?' · ca '+fmt(l.m,1)+' m → '+fmt(l.std,l.std%1?1:0)+' m':''}</span></span></div>`).join('')||'<div class="muted">Inga kopplingar ännu.</div>'}</div>`;
- const cab=owlCables();h+=`<div class="sec"><div class="h" style="margin-top:0">Kablar att ta med</div>${cab.length?`<table class="t">${cab.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${v} st</td></tr>`).join('')}</table>`:'<div class="muted">Inga.</div>'}<div class="note">Längderna är uppskattade längs golvet (vinkelrätt) med 10 % marginal och avrundade uppåt till vanliga kabellängder.</div></div>`;
+ h+=`<div class="sec"><div class="h" style="margin-top:0">Kopplingar som behövs (${M.links.filter(l=>l.kind!=='wifi'&&hasCable(l.a,l.b)).length} av ${M.links.filter(l=>l.kind!=='wifi').length} ritade)</div>${M.links.map(l=>`<div style="font-size:11px;margin:3px 0;display:flex;gap:6px"><span style="width:14px;flex:none;font-weight:800;color:${l.kind==='wifi'?'#64748b':hasCable(l.a,l.b)?'#16a34a':'#dc2626'}">${l.kind==='wifi'?'≈':hasCable(l.a,l.b)?'✓':'✕'}</span><span style="flex:1">${esc(owlName(l.a,M))} → ${esc(owlName(l.b,M))}<br><span class="muted">${esc(l.cable)}${l.kind!=='wifi'?' · ca '+fmt(l.m,1)+' m fågelvägen':''}</span></span></div>`).join('')||'<div class="muted">Inga kopplingar ännu.</div>'}</div>`;
+ const cab=owlCables();h+=`<div class="sec"><div class="h" style="margin-top:0">Kablar att ta med</div>${cab.length?`<table class="t">${cab.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${v} st</td></tr>`).join('')}</table>`:'<div class="muted">Inga.</div>'}<div class="note">Ritade kablar i planen. Längden är uppmätt längs kabeln, avrundad uppåt till hela meter, plus 3 m buffert.</div></div>`;
  const ip=owlIpPlan();h+=`<div class="sec"><div class="h" style="margin-top:0">IP- och skärmplan (förslag)</div><table class="t">${ip.map(r=>`<tr><td style="font-size:10.5px">${esc(r[0])}<div class="muted">${esc(r[3])}</div></td><td class="r" style="font-size:10.5px">${esc(r[1])}<div class="muted" style="font-weight:400">${esc(r[2])}</div></td></tr>`).join('')}</table><div class="brow"><button class="b2" data-owl="copyip">Kopiera IP-plan</button><button class="b2" data-owl="export">Skriv ut OWLCMS-ritning</button></div><div class="note">Fasta IP-adresser är ett förslag. Anpassa efter routerns adressområde. Skärmnamnen i högerkolumnen är de skärmar som öppnas i OWLCMS på respektive dator.</div></div>`;
  return h;
 }
