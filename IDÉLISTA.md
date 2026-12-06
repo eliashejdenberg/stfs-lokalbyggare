@@ -81,3 +81,16 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 - Trappor och hissar kopplar ihop våningsplanen. Flöden och nödvägar ska kunna gå mellan våningar.
 - Läktare i idrottshallar ska kunna ritas med lutning (stigning per rad) och med ingångar från ett annat våningsplan, till exempel från en övre korridor.
 - Siktkontrollerna ska räkna med läktarens höjd och lutning.
+
+## 18. Tre lägen: bygga lokal, möblera för träning, planera tävling
+- Skilj på tre arbetslägen:
+  1. **Bygga lokalen:** väggar, ytor, dörrar, fönster och fast installation.
+  2. **Möblera för träning:** lokalens vardagsuppställning, till exempel plattformar, rack, maskiner och hyllor.
+  3. **Planera en tävling:** utgå från en färdig, möblerad lokal.
+- Det ska gå att öppna en färdig lokal och planera en tävling utifrån den.
+- När en tävling planeras i en lokal:
+  - Allt som redan står i lokalen är låst från början. Ett objekt måste låsas upp aktivt innan det går att flytta.
+  - Lokalens objekt går aldrig att radera. I stället kan de markeras som *Förvaras utanför lokalen*.
+- **Byggguide:** allt som flyttas från sin grundplacering, eller ställs utanför lokalen, tas med i byggguiden. Där står var varje objekt står från början och var det ska stå under tävlingen.
+- **Återställningsplan:** en plan för hur allt ställs tillbaka till grundplaceringen efter tävlingen.
+- **Tydliga lås:** alla låsfunktioner ska tydligt visa om något är låst eller inte, både i ritningen, i egenskaperna, i objektlistan och för lager.

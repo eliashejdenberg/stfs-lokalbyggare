@@ -122,6 +122,17 @@ Rum och ytor är nu samma sak: **Ytor**. Det som tidigare var ytor (publik, atle
 - **Behörighetskontroll:** *Kontroller* varnar när en person, en publikplats eller ett flöde ligger i en zon där gruppen inte har tillträde. *Delvis* ger en lägre varning.
 - **Gamla planer** konverteras automatiskt när de öppnas: Publik → zon P, Atletzon → zon 2, Coachyta → en ny zon *Coachyta*, funktionsytor (kafeteria, sekretariat m.fl.) → ytor utan väggar och Mediazon → ytan *Media / Press*. Dopingeskortens flöde räknas som atlet.
 
+## Konditionsutrustning och hyllor
+Under *Träningshall* i biblioteket finns:
+- roddmaskin (RowErg), som kan ställas in som *Vanlig* eller *Uppställd* i egenskaperna
+- SkiErg med golvstativ
+- BikeErg, Echo bike och Assault bike
+- löpband (storleken går att ändra)
+- plyolåda (75 × 50 cm, 60 cm hög)
+- vägghylla, som fäster på närmaste vägg; höjden på den nedersta hyllan och antalet hyllplan ställs in i egenskaperna
+
+Alla syns i 3D och räknas i packlistan.
+
 ## Rum och väggar
 - **1 cm noggrannhet:** hörn och väggar snäpper till hela centimeter när du drar dem. Steget ändras under *Inställningar → Rum och väggar snäpper till*. Piltangenterna flyttar markerade rum och väggar 1 cm (Shift 10 cm). Medan du drar ett hörn visas dess X, Y och längden på väggarna intill.
 - **Exakta mått:** skriv X, Y och vägglängd i hörntabellen under rummets egenskaper. Hörnens bokstäver syns i ritningen när rummet är markerat.
