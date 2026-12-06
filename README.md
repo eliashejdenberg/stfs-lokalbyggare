@@ -128,7 +128,7 @@ Under *Träningshall* i biblioteket finns:
 - SkiErg med golvstativ (61 × 132 cm, 216 cm hög)
 - BikeErg (122 × 61 cm, 110 cm hög), Echo bike (140 × 75 cm, 133 cm hög) och Assault bike
 - löpband (storleken går att ändra)
-- plyolåda (75 × 50 cm, 60 cm hög)
+- plyolåda (75 × 50 × 60 cm), med tre lägen i egenskaperna beroende på vilken sida som är upp: 50, 60 eller 75 cm hög
 - vägghylla, som fäster på närmaste vägg; höjden på den nedersta hyllan och antalet hyllplan ställs in i egenskaperna
 
 Alla syns i 3D och räknas i packlistan.
