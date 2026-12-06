@@ -46,3 +46,8 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 - Golvfärgen ska kunna väljas per rum, till exempel grått betonggolv, trägolv eller blå matta.
 - Väggfärgen ska kunna väljas per rum och helst per vägg eller väggsektion.
 - Färgerna ska synas i ritningen, i utskriften och i 3D.
+
+## 10. Nödutgångar, brandsläckare och liknande
+- Objekt för brandsläckare, defibrilator, första hjälpen och liknande saker
+- Nödutgångar ska kunnas placeras ut samt nödvägar till dessa
+- Allt detta ska vara ett nytt läger
