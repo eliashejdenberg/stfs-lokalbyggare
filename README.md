@@ -115,6 +115,18 @@ Symbolerna finns under **Träningshall** i biblioteket.
 - Skivstängerna i ställ, rack och podielängder har samma 3D-modell som den vanliga skivstången.
 - Mallen **Uppvärmningsstation** har viktställ och magnesium på varsin sida om plattformen och två stolar bakom den.
 
+## Rum och väggar
+- **1 cm noggrannhet:** hörn och väggar snäpper till hela centimeter när du drar dem. Steget ändras under *Inställningar → Rum och väggar snäpper till*. Piltangenterna flyttar markerade rum och väggar 1 cm (Shift 10 cm). Medan du drar ett hörn visas dess X, Y och längden på väggarna intill.
+- **Exakta mått:** skriv X, Y och vägglängd i hörntabellen under rummets egenskaper. Hörnens bokstäver syns i ritningen när rummet är markerat.
+- **Fristående vägg (W):** verktyget *Vägg* ritar en vägg som inte hör till något rum, till exempel en mellanvägg eller skärmvägg. Den har namn, tjocklek, höjd, färg, längd och vinkel. *R* vrider den 15°. Dörrar kan sättas i den och den räknas i packlistan.
+- **Väggsektioner:** under *Väggsektioner* i rummets egenskaper har varje vägg (A–B, B–C …) egen typ, höjd och färg. ✂ delar en vägg i två sektioner, till exempel för en halvvägg under ett fönster. ↺ återställer till rummets standard. Låga väggar (under 2 m) ritas ljusare.
+- **Vägghöjd:** gäller i 3D och i siktkontrollerna. Man ser över en låg vägg om ögat eller siktlinjen är högre än väggen.
+- **Gräns utan vägg:** sätt en väggsektion till *Gräns* eller slå på *Bara gräns, inga väggar* för hela rummet. Gränsen ritas streckad och har ingen vägg i 3D.
+- **Dela rum:** verktyget *Dela rum* (eller *Dela rummet…* i egenskaperna) delar ett rum med en linje från vägg till vägg. Välj om den nya gränsen ska vara en vägg eller bara en gräns. Delarna får eget namn, egen yta och egen rumstyp.
+- **Rum i rum:** ett rum som ritas inuti ett annat dras av från det yttre rummets yta, liksom fristående väggar. Det yttre rummet visar *fri yta*, och egenskaperna visar total yta och vad som har dragits av.
+- **Färger:** välj golvfärg (bland annat betong, trägolv och blå matta) och väggfärg per rum, och väggfärg per väggsektion. Färgerna syns i ritningen, i utskriften och i 3D.
+- **Chinsräcke:** finns under Träningshall i biblioteket. Det fäster mot närmaste vägg när det placeras eller flyttas (håll Alt för att lossa det) och följer med när väggen flyttas. Monteringshöjden ställs in i egenskaperna.
+
 ## Kablar i underlager
 Under *El & kablar* i fliken **Lager** finns underlager för olika kabeltyper: **Ethernet**, **El**, **HDMI** och **Övriga**.
 - Välj kabeltyp när du drar en kabel (verktyget *Kabel*), eller ändra typen i kabelns egenskaper.

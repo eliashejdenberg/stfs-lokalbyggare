@@ -16,33 +16,33 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 - Antalet stänger och lyftare visas på ytan och räknas i packlistan.
 - Yta som blir över visas, så att man ser hur mycket som behövs för nästa stång.
 
-## 3. Redigera rum med 1 cm noggrannhet
+## 3. Redigera rum med 1 cm noggrannhet – ✅ klar 2026-12-06
 - I dag hoppar rummens hörn och väggar 25 cm åt gången. Det ska gå att flytta dem i steg om 1 cm.
 - Exakta mått ska också kunna skrivas in.
 
-## 4. Fristående väggar
+## 4. Fristående väggar – ✅ klar 2026-12-06
 - Väggar ska kunna läggas till som inte sitter ihop med andra väggar eller hör till ett rum, till exempel en mellanvägg eller en skärmvägg mitt i en hall.
 - Väggen ska ha längd, tjocklek och vinkel och gå att flytta och rotera.
 
-## 5. Höjd på väggar och väggsektioner
+## 5. Höjd på väggar och väggsektioner – ✅ klar 2026-12-06
 - Höjden ska kunna ställas in för en hel vägg eller för en del av en vägg, till exempel en lägre vägg under ett fönster eller en halvvägg.
 - Höjden ska synas i 3D och i siktkontrollerna.
 
-## 6. Vägghängda chinsräcken
+## 6. Vägghängda chinsräcken – ✅ klar 2026-12-06
 - En ny symbol för chinsräcke som monteras på en vägg.
 - Räcket fäster mot närmaste vägg när det placeras och visas i ritningen, i 3D och i packlistan.
 
-## 7. Rumsgränser utan väggar
+## 7. Rumsgränser utan väggar – ✅ klar 2026-12-06
 - Ett rum ska kunna delas upp i flera rum med gränser som inte är väggar, till exempel uppvärmning och träningsyta i samma hall.
 - Gränsen ritas som en streckad linje och har ingen vägg i 3D.
 - Varje del får eget namn, egen yta och egen rumstyp.
 
-## 8. Dela in ett rum i mindre rum
+## 8. Dela in ett rum i mindre rum – ✅ klar 2026-12-06
 - Ytterväggarna ritas som ett rum. Sedan delas det in i mindre rum genom att rita väggar inuti.
 - Det yttre rummet räknar bara den fria yta som blir kvar. Ytan för de inre rummen och väggarna dras av.
 - Ytan i m² stämmer då för varje rum utan att något räknas två gånger.
 
-## 9. Färg på golv och väggar
+## 9. Färg på golv och väggar – ✅ klar 2026-12-06
 - Golvfärgen ska kunna väljas per rum, till exempel grått betonggolv, trägolv eller blå matta.
 - Väggfärgen ska kunna väljas per rum och helst per vägg eller väggsektion.
 - Färgerna ska synas i ritningen, i utskriften och i 3D.
@@ -51,3 +51,8 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 - Objekt för brandsläckare, defibrilator, första hjälpen och liknande saker
 - Nödutgångar ska kunnas placeras ut samt nödvägar till dessa
 - Allt detta ska vara ett nytt läger
+
+## 11. SM-kittets kollin som föremål i ritningen
+- Alla kollin från SM-kittet ska finnas som föremål som kan läggas ut i ritningen, till exempel lådor, flightcases och pallar, med rätt mått.
+- Syftet är att kunna planera var kollina och emballaget förvaras i lokalen under tävlingen.
+- Om utrustningen i planen kräver att ett kolli beställs ska kollit dyka upp under fliken Kontroller. Kontrollen är inte godkänd förrän kollit har fått en förvaringsplats i ritningen.
