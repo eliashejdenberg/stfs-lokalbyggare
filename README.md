@@ -148,6 +148,17 @@ Rum och ytor är nu samma sak: **Ytor**. Det som tidigare var ytor (publik, atle
 - Kontrollen **Kollin som beställs har en förvaringsplats** listar varje kolli som planen kräver. Den är inte godkänd förrän varje sådant kolli ligger utlagt i ritningen. Kollin som ligger utlagda men inte behövs markeras med !.
 - **Lägg ut saknade kollin** (under Kontroller eller under Packlista → Kollin att beställa) lägger ut alla saknade kollin i rum som heter eller är av typen Förråd. Saknas förråd hamnar de till höger om lokalen. Dra dem sedan dit de ska stå.
 
+## Kablar mellan objekt
+- Biblioteket har en gemensam kategori, **Teknik, el & nätverk**, med kameror, skärmar, OWLCMS-datorer, router, eluttag och kabel.
+- **Koppla:** börja och sluta kabeln på ett objekt (till exempel router → sekreterarens dator). Kabeln fäster i objektens kant och följer med när objekten flyttas eller vrids. Kopplade ändar ritas som fyrkanter, fria ändar som prickar.
+- **Leda om:** markera kabeln och dra i dess punkter eller mittpunkter för att lägga till brytpunkter. Alt-klicka på en punkt för att ta bort den. Dra en ände från objektet för att lossa den, eller till ett annat objekt för att koppla om den.
+- Egenskaperna visar vilka objekt kabeln går mellan.
+
+## Ny plan från en befintlig
+- **Kopia:** allt följer med.
+- **Bara byggnaden:** ytor, väggar (även fristående), dörrar och fönster.
+- **Allt fastmonterat:** byggnaden plus fast utrustning, som riggar, träningsplattformar, rack, maskiner, väggfästa chinsräcken, brandposter, brandsläckare, hjärtstartare och eluttag. Slå på eller av *Fastmonterad* i ett objekts egenskaper för att ändra vad som räknas.
+
 ## Kablar i underlager
 Under *El & kablar* i fliken **Lager** finns underlager för olika kabeltyper: **Ethernet**, **El**, **HDMI** och **Övriga**.
 - Välj kabeltyp när du drar en kabel (verktyget *Kabel*), eller ändra typen i kabelns egenskaper.

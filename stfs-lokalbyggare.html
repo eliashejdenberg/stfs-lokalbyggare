@@ -425,10 +425,9 @@ const LIB=[
  {cat:'Möbler & avskärmning',items:[
   {t:'chair',l:'Stol',s:'45×45'},{t:'seats',l:'Stolsblock',s:'rader×platser'},{t:'table',l:'Bord',s:'180×80'},{t:'bench',l:'Bänk',s:'200×40'},
   {t:'screen',l:'Avskärmning',s:'per meter'},{t:'photo',l:'Fotovägg',s:'400 · front ▾'}]},
- {cat:'Teknik & el',items:[
-  {t:'camera',l:'Kamera',s:''},{t:'tv',l:'TV-skärm',s:'65"'},{t:'pc',l:'Dator',s:''},{t:'speaker',l:'Högtalare',s:''},{t:'refctl',l:'Domarkontroll',s:'surfplatta m.m.'},{t:'outlet',l:'Eluttag',s:''},{tool:'cable',l:'Kabel',s:'rita'},{t:'text',l:'Text',s:'etikett'}]},
+ {cat:'Teknik, el & nätverk',items:[
+  {t:'camera',l:'Kamera',s:''},{t:'tv',l:'TV-skärm',s:'65"'},{t:'pc',l:'Dator',s:''},{t:'speaker',l:'Högtalare',s:''},{t:'refctl',l:'Domarkontroll',s:'surfplatta m.m.'},{t:'outlet',l:'Eluttag',s:''},{tool:'cable',l:'Kabel',s:'koppla mellan objekt'},{t:'laptop',l:'Sekreterare',s:'server · ethernet',p:{role:'secretary',conn:'ethernet'}},{t:'laptop',l:'Speaker',s:'ethernet',p:{role:'announcer',conn:'ethernet'}},{t:'laptop',l:'Tidtagare',s:'wifi',p:{role:'timekeeper',conn:'wifi'}},{t:'laptop',l:'Marshal',s:'wifi',p:{role:'marshal',conn:'wifi'}},{t:'minipc',l:'Mini PC',s:'vid skärm'},{t:'router',l:'Router',s:''},{t:'printer',l:'Skrivare',s:''},{t:'projector',l:'Projektor',s:''},{t:'tv',l:'Beslut/klocka',s:'mot lyftaren',p:{inch:50,show:'decision',clock:true,angle:70}},{t:'tv',l:'Försökstavla',s:'mot publik',p:{inch:55,show:'forsok'}},{t:'tv',l:'Resultattavla',s:'',p:{inch:85,show:'resultat'}},{t:'speaker',l:'Ner-signal',s:'högtalare',p:{purpose:'downsignal'}},{t:'text',l:'Text',s:'etikett'}]},
  {cat:'Träningshall',items:[{t:'platformRun',l:'Podielängd',s:'dra ut · 1,5 m/lyftare'},{t:'squatrack',l:'Squatrack',s:''},{t:'powerrack',l:'Powerrack',s:''},{t:'multirack',l:'SL-comborack',s:'bänk + ställ'},{t:'rig',l:'Rigg',s:'dra ut'},{t:'tbench',l:'Bänk',s:'fristående'},{t:'machine',l:'Maskin',s:''},{t:'ghd',l:'GHD',s:''},{t:'chinbar',l:'Chinsräcke',s:'fäster på vägg'},{t:'kbrack',l:'Kettlebells',s:''},{t:'dbrack',l:'Hantlar',s:''},{t:'sticks',l:'Pinnar',s:''},{t:'sofa',l:'Soffa',s:'dra ut'}]},
- {cat:'OWLCMS & nätverk',items:[{t:'laptop',l:'Sekreterare',s:'server · ethernet',p:{role:'secretary',conn:'ethernet'}},{t:'laptop',l:'Speaker',s:'ethernet',p:{role:'announcer',conn:'ethernet'}},{t:'laptop',l:'Tidtagare',s:'wifi',p:{role:'timekeeper',conn:'wifi'}},{t:'laptop',l:'Marshal',s:'wifi',p:{role:'marshal',conn:'wifi'}},{t:'minipc',l:'Mini PC',s:'vid skärm'},{t:'router',l:'Router',s:''},{t:'printer',l:'Skrivare',s:''},{t:'projector',l:'Projektor',s:''},{t:'tv',l:'Beslut/klocka',s:'mot lyftaren',p:{inch:50,show:'decision',clock:true,angle:70}},{t:'tv',l:'Försökstavla',s:'mot publik',p:{inch:55,show:'forsok'}},{t:'tv',l:'Resultattavla',s:'',p:{inch:85,show:'resultat'}},{t:'speaker',l:'Ner-signal',s:'högtalare',p:{purpose:'downsignal'}}]},
  {cat:'Dekor & marknadsföring',items:[{t:'backdrop',l:'Backdrop blå',s:'590 · bakom podie',p:{variant:'blå'}},{t:'backdrop',l:'Backdrop mörk',s:'590 · STF & Eleiko',p:{variant:'mörk'}},{t:'rollup',l:'Rollup',s:'85'},{t:'beachflag',l:'Beachflagga',s:''},{t:'drape',l:'Draperi',s:'290 per våd'},{t:'carpet',l:'Eventmatta blå',s:'2 m bred',p:{variant:'blå'}},{t:'carpet',l:'Eventmatta navy',s:'2 m bred',p:{variant:'navy'}}]},
  {cat:'Säkerhet & utrymning',items:[{t:'extinguisher',l:'Brandsläckare',s:''},{t:'firehose',l:'Brandpost',s:'slang · på vägg'},{t:'aed',l:'Hjärtstartare',s:'AED'},{t:'firstaid',l:'Första hjälpen',s:'väska'},{tool:'door:exit',l:'Nödutgång',s:'dörr i vägg',svg:'<rect x="5" y="4" width="110" height="32" rx="4" fill="#16a34a"/><path d="M40 20H80M72 12L80 20L72 28" stroke="#fff" stroke-width="5" fill="none"/>'},{tool:'flow:evac',l:'Nödväg',s:'rita',svg:'<polyline points="5,30 50,30 70,10 105,10" fill="none" stroke="#16a34a" stroke-width="5" stroke-dasharray="12 7"/><path d="M103 3L117 10L103 17z" fill="#16a34a"/>'},{t:'exitsign',l:'Nödutgångsskylt',s:'på vägg'},{t:'assembly',l:'Återsamlingsplats',s:'utomhus'}]},
  {cat:'Förvaring & kollin',items:[{t:'kolli',l:'Kolli',s:'välj nummer'}]},
@@ -558,6 +557,15 @@ function mkObj(type,x,y,extra={}){
 const polyArea=p=>Math.abs(p.reduce((s,[x,y],i)=>{const[q,r]=p[(i+1)%p.length];return s+x*r-q*y},0)/2);
 const polyPerim=p=>p.reduce((s,a,i)=>s+hyp(p[(i+1)%p.length][0]-a[0],p[(i+1)%p.length][1]-a[1]),0);
 function centroid(p){let a=0,cx=0,cy=0;for(let i=0;i<p.length;i++){const[x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length],f=x0*y1-x1*y0;a+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f}a/=2;if(Math.abs(a)<1e-6)return [p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];return [cx/(6*a),cy/(6*a)]}
+function cableHost(x,y,not){let best=null,ba=1e18;for(const o of items()){if(o.kind!=='obj'||o.id===not||['text','entry','seats','carpet','drape'].includes(o.type)||!doc.layers[layerOf(o)]?.v)continue;if(!inPoly(x,y,corners(o,8)))continue;const d=dimsOf(o),a=d.w*d.h;if(a<ba){ba=a;best=o}}return best}
+function edgePt(o,q){const d=dimsOf(o),c=Math.cos(-(o.rot||0)*R),sn=Math.sin(-(o.rot||0)*R),dx=q[0]-o.x,dy=q[1]-o.y,lx=dx*c-dy*sn,ly=dx*sn+dy*c,k=Math.min(Math.abs(lx)>1e-6?d.w/2/Math.abs(lx):1e9,Math.abs(ly)>1e-6?d.h/2/Math.abs(ly):1e9);if(k>=1)return [o.x,o.y];const ex=lx*k,ey=ly*k,c2=Math.cos((o.rot||0)*R),s2=Math.sin((o.rot||0)*R);return [Math.round((o.x+ex*c2-ey*s2)*10)/10,Math.round((o.y+ex*s2+ey*c2)*10)/10]}
+function cableEnd(it,end){const k=end?'b':'a',o=it[k]&&byId(it[k]);if(it[k]&&!o){delete it[k];return null}return o}
+function syncCables(){for(const it of items()){if(it.kind!=='cable'||(!it.a&&!it.b))continue;const n=it.pts.length;if(st.drag?.h==='vtx'&&st.drag.it===it)continue;
+ const A=cableEnd(it,0),B=cableEnd(it,1);if(A)it.pts[0]=edgePt(A,n>2?it.pts[1]:(B?[B.x,B.y]:it.pts[1]));if(B)it.pts[n-1]=edgePt(B,n>2?it.pts[n-2]:(A?[A.x,A.y]:it.pts[0]))}}
+function cableAttach(it,end){const k=end?'b':'a',p=it.pts[end?it.pts.length-1:0],o=cableHost(p[0],p[1],it[end?'a':'b']);if(o)it[k]=o.id;else delete it[k];syncCables();return o}
+const FIXED=new Set(['trainPlat','platformRun','rig','powerrack','squatrack','multirack','machine','chinbar','firehose','exitsign','extinguisher','aed','outlet','assembly']);
+function isFixed(i){return i.kind==='obj'&&(i.fixed!=null?!!i.fixed:FIXED.has(i.type)||!!i.props?.wall)}
+function isBuilding(i){return ['room','wall','door','window'].includes(i.kind)}
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?((px-ax)*dx+(py-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx,qy=ay+t*dy;return {d:hyp(px-qx,py-qy),t,x:qx,y:qy}}
 function corners(o,m=0){const d=dimsOf(o),w=d.w/2+m,h=d.h/2+m,c=Math.cos((o.rot||0)*R),s=Math.sin((o.rot||0)*R);return [[-w,-h],[w,-h],[w,h],[-w,h]].map(([x,y])=>[o.x+x*c-y*s,o.y+x*s+y*c])}
@@ -722,7 +730,7 @@ function rFlow(f){
  const pts=f.pts.map(p=>p.join(',')).join(' ');
  return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="60" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="${ft.c}" stroke-opacity=".85" stroke-width="${f.sw||22}" stroke-linejoin="round" stroke-linecap="round" ${ft.dash?'stroke-dasharray="55 32"':''} marker-end="url(#m-${ft.id})"/></g>`;
 }
-function rCable(f){const t=cableOf(f.ct),pts=f.pts.map(p=>p.join(',')).join(' '),a=f.pts[0],b=f.pts[f.pts.length-1];return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="40"/><polyline points="${pts}" fill="none" stroke="${t.c}" stroke-width="6" ${t.solid?'':'stroke-dasharray="18 12"'} stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="9" fill="${t.c}"/><circle cx="${b[0]}" cy="${b[1]}" r="9" fill="${t.c}"/></g>`}
+function rCable(f){const t=cableOf(f.ct),pts=f.pts.map(p=>p.join(',')).join(' '),a=f.pts[0],b=f.pts[f.pts.length-1];return `<g data-id="${f.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="40"/><polyline points="${pts}" fill="none" stroke="${t.c}" stroke-width="6" ${t.solid?'':'stroke-dasharray="18 12"'} stroke-linejoin="round"/>${[[a,f.a],[b,f.b]].map(([p,on])=>on?`<rect x="${p[0]-9}" y="${p[1]-9}" width="18" height="18" rx="3" fill="#fff" stroke="${t.c}" stroke-width="5"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${t.c}"/>`).join('')}</g>`}
 function rDim(d){return `<g data-id="${d.id}"><line x1="${d.a[0]}" y1="${d.a[1]}" x2="${d.b[0]}" y2="${d.b[1]}" stroke="transparent" stroke-width="40"/>`+dimLine(d.a,d.b,fmt(hyp(d.b[0]-d.a[0],d.b[1]-d.a[1]))+' cm',d.off||0,'#db2777')+'</g>'}
 function rCmt(c,i){return `<g data-id="${c.id}" transform="translate(${c.x} ${c.y})" opacity="${c.done?.45:1}"><path d="M0 0C-50 -50 -55 -110 0 -110C55 -110 50 -50 0 0Z" fill="${c.done?'#94a3b8':'#f43f5e'}" stroke="#fff" stroke-width="6"/>${T(0,-55,String(i+1),{fs:46,fw:800,fill:'#fff',halo:false})}</g>`}
 function rUnderlay(u,ctx){
@@ -777,6 +785,7 @@ function liveLayers(){return new Set(LAYERS.map(l=>l[0]).filter(k=>doc.layers[k]
 let rq=0;
 function renderCanvas(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;drawCanvas()})}
 function drawCanvas(){
+ syncCables();
  const v=vbox(), z=st.view.z, px=1/z;
  svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
  let s=`<defs>${gridDefs(doc.settings.grid)}${markerDefs()}</defs>`;
@@ -996,6 +1005,7 @@ function selDown(e,w){
  if(h==='grot'){const L=groupRotList(),bb=bboxOf(L),c=[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2];st.drag={type:'h',h,list:L.map(i=>({it:i,o:clone(i)})),c,a0:Math.atan2(w[1]-c[1],w[0]-c[0])/R,moved:false};return}
  if(h){const it=byId([...st.sel][0]);st.drag={type:'h',h,hx:+e.target.getAttribute('data-hx'),hy:+e.target.getAttribute('data-hy'),i:+e.target.getAttribute('data-i'),s:+e.target.getAttribute('data-s'),it,orig:clone(it),w0:w,moved:false};
   if(h==='mid'){insPt(it,st.drag.i,[...w]);st.drag.h='vtx';st.drag.i++;}
+  if(st.drag.h==='vtx'&&it?.kind==='cable'){const i=st.drag.i;if(i===0)delete it.a;else if(i===it.pts.length-1)delete it.b}
   return}
  if(e.target.closest?.('[data-ul]')&&!hitItem(e)){const u=plan().underlay;st.drag={type:'ul',w0:w,ox:u.x,oy:u.y,moved:false};return}
  const it=hitItem(e);
@@ -1066,6 +1076,7 @@ svg.addEventListener('pointerup',e=>{
   if(x1-x0>2/st.view.z) for(const it of items()){const ly=layerOf(it);if(!doc.layers[ly]?.v||doc.layers[ly]?.l)continue;const pts=itemPts(it);if(pts.every(([x,y])=>x>=x0&&x<=x1&&y>=y0&&y<=y1))for(const g of groupOf(it))st.sel.add(g.id)}
   renderAll();return}
  if(d.type==='rectdraft'){const a=st.draft.pts[0],b=snapPt(toWorld(e),e);if(Math.abs(b[0]-a[0])>20&&Math.abs(b[1]-a[1])>20){st.draft={pts:[[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]]};finishDraft()}else st.draft=null;renderCanvas();return}
+ if(d.type==='h'&&d.h==='vtx'&&d.it?.kind==='cable'&&(d.i===0||d.i===d.it.pts.length-1)){if(d.moved||!d.it[d.i?'b':'a'])cableAttach(d.it,d.i?1:0);if(d.moved){commit();renderAll();return}}
  if((d.type==='move'||d.type==='h'||d.type==='ul')&&d.moved){
   clearDoorTmp();commit();renderAll();}
  else if(d.type==='h'&&d.h==='vtx'&&e.altKey&&d.it.pts.length>(['flow','cable','wall'].includes(d.it.kind)?2:3)){delPt(d.it,d.i);commit();renderAll()}
@@ -1116,7 +1127,7 @@ function finishDraft(cancel){
  if(t==='zone'&&P.length>=3) it={id:uid(),kind:'zone',zk:st.zoneKind,name:st.zoneKind,pts:P};
  if(t==='acc'&&P.length>=3) it={id:uid(),kind:'acc',zone:st.accZone,pts:P};
  if(t==='flow'&&P.length>=2) it={id:uid(),kind:'flow',ft:st.flowType,pts:P};
- if(t==='cable'&&P.length>=2) it={id:uid(),kind:'cable',ct:cableOf(st.cableType).id,pts:P};
+ if(t==='cable'&&P.length>=2){it={id:uid(),kind:'cable',ct:cableOf(st.cableType).id,pts:P};items().push(it);const a=cableAttach(it,0),b=cableAttach(it,1);items().pop();if(a||b)toast('Kabeln är kopplad'+(a?' från '+itemName(a):'')+(b?' till '+itemName(b):'')+'. Den följer med när objekten flyttas.')}
  if(t==='wall'&&P.length>=2) it={id:uid(),kind:'wall',name:'Vägg',pts:P,wall:+st.wallT||12,h:+st.wallH||250};
  if(t==='split'){if(P.length>=2){const nr=splitRoom(P,st.splitType||'open');if(nr){st.sel=new Set([nr.id]);commit();setTool('select');st.rtab='props';renderAll();toast('Rummet är delat. Ge den nya delen ett namn och en rumstyp.')}else renderAll()}else renderAll();return}
  if(it&&t==='room')shareVerts(it);
@@ -1179,7 +1190,7 @@ function pasteClip(dup,at){
  if(!st.clip)return;let dx=dup?50:100,dy=dx;
  if(at){const bb=bboxOf(st.clip);if(bb){dx=at[0]-(bb.x0+bb.x1)/2;dy=at[1]-(bb.y0+bb.y1)/2}}
  const gm={},im={};const L=st.clip.map(it=>{const c=clone(it);im[it.id]=c.id=uid();c.sid=c.id;if(c.groupId){gm[c.groupId]=gm[c.groupId]||uid();c.groupId=gm[c.groupId]}moveItem(c,clone(c),dx,dy);delete c._o;return c});
- L.forEach(c=>{if(c.room&&im[c.room])c.room=im[c.room];if(c.target&&im[c.target])c.target=im[c.target]});
+ L.forEach(c=>{if(c.room&&im[c.room])c.room=im[c.room];if(c.target&&im[c.target])c.target=im[c.target];for(const k of['a','b'])if(c.kind==='cable'&&c[k]){if(im[c[k]])c[k]=im[c[k]];else delete c[k]}});
  items().push(...L);numberWarm(L);st.sel=new Set(L.map(i=>i.id));if(!at)st.clip=clone(L);commit();renderAll();
 }
 function delSel(){if(!st.sel.size)return;const n=st.sel.size;plan().items=items().filter(i=>!st.sel.has(i.id));st.sel.clear();commit();renderAll();toast(`${n} borttagna`)}
@@ -1378,7 +1389,7 @@ function propsPanel(){
  }
  const it=sel[0];let h='';
  const common=()=>F.text('Ansvarig','owner',it.owner,'t.ex. TV-team')+F.area('Anteckning','note',it.note)+tagsRow(it)+
-  F.bool('Lås position','locked',it.locked)+`<div class="brow"><button class="b2" data-act="front" title="Ctrl+Shift+↑">⤒ Överst</button><button class="b2" data-act="zup" title="Ctrl+↑">↑ Upp</button><button class="b2" data-act="zdown" title="Ctrl+↓">↓ Ned</button><button class="b2" data-act="back" title="Ctrl+Shift+↓">⤓ Underst</button></div><div class="brow"><button class="b2" data-act="dup">Duplicera</button><button class="b2" data-act="tpl">Spara som mall</button><button class="b2 red" data-act="del">Ta bort</button></div>`;
+  F.bool('Lås position','locked',it.locked)+F.bool('Fastmonterad','fixed',isFixed(it))+`<div class="brow"><button class="b2" data-act="front" title="Ctrl+Shift+↑">⤒ Överst</button><button class="b2" data-act="zup" title="Ctrl+↑">↑ Upp</button><button class="b2" data-act="zdown" title="Ctrl+↓">↓ Ned</button><button class="b2" data-act="back" title="Ctrl+Shift+↓">⤓ Underst</button></div><div class="brow"><button class="b2" data-act="dup">Duplicera</button><button class="b2" data-act="tpl">Spara som mall</button><button class="b2 red" data-act="del">Ta bort</button></div>`;
  if(it.kind==='obj'){
   const t=TYPES[it.type],d=dimsOf(it);
   const title=it.type==='role'?roleOf(it.props.role).n:t.n;
@@ -1438,7 +1449,7 @@ function propsPanel(){
    <div class="brow"><button class="b2" data-act="revflow">Vänd riktning</button></div><div class="note">Dubbelklicka på linjen för att lägga till en brytpunkt. Alt-klicka på en punkt för att ta bort den.</div></div><div class="sec">${common()}</div>`;return h;
  }
  if(it.kind==='cable'){let L=0;for(let i=1;i<it.pts.length;i++)L+=hyp(it.pts[i][0]-it.pts[i-1][0],it.pts[i][1]-it.pts[i-1][1]);
-  return `<div class="sec"><div style="font-weight:700;font-size:14px">Kabel</div>${F.sel('Typ (underlager)','ct',cableOf(it.ct).id,doc.cables.map(c=>[c.id,c.n]))}${F.ro('Längd',fmt(L/100,1),'m')}${F.ro('Rekommenderad kabel',fmt(Math.ceil(L/100*1.15+1)),'m')}</div><div class="sec">${common()}</div>`}
+  return `<div class="sec"><div style="font-weight:700;font-size:14px">Kabel</div>${F.sel('Typ (underlager)','ct',cableOf(it.ct).id,doc.cables.map(c=>[c.id,c.n]))}${F.ro('Längd',fmt(L/100,1),'m')}${F.ro('Rekommenderad kabel',fmt(Math.ceil(L/100*1.15+1)),'m')}${F.ro('Från',cableEnd(it,0)?esc(itemName(cableEnd(it,0))):'– (fri ände)','')}${F.ro('Till',cableEnd(it,1)?esc(itemName(cableEnd(it,1))):'– (fri ände)','')}<div class="note">Dra en ände till ett objekt för att koppla den, eller bort från objektet för att lossa den. Dra i mittpunkterna för att leda om kabeln. Alt-klicka på en punkt för att ta bort den.</div></div><div class="sec">${common()}</div>`}
  if(it.kind==='dim') return `<div class="sec"><div style="font-weight:700;font-size:14px">Mått</div>${F.ro('Avstånd',fmt(hyp(it.b[0]-it.a[0],it.b[1]-it.a[1])),'cm')}${F.num('Förskjutning','off',it.off||0,'cm')}<div class="brow"><button class="b2 red" data-act="del">Ta bort</button></div></div>`;
  if(it.kind==='check') return `<div class="sec"><div style="font-weight:700;font-size:14px">Kontrollpunkt</div><div class="muted">Ackrediteringskontroll</div>${F.text('Etikett','label',it.label||'')}<div class="brow"><button class="b2 red" data-act="del">Ta bort</button></div></div>`;
  if(it.kind==='cmt'){
@@ -1542,7 +1553,7 @@ function applyField(f,el,final){
 function renderLeftIfNeeded(){}
 $('#rbody').addEventListener('click',e=>{
  const t=e.target;
- const tg=t.closest('[data-tog]');if(tg){const f=tg.dataset.tog;const sel=[...st.sel].map(byId).filter(Boolean);const nv=f==='props.clock'?!isClock(sel[0]):f==='props.skirt'?!(sel[0].props.skirt!==false):!getP(sel[0],f);sel.forEach(i=>setP(i,f,nv));commit();renderAll();return}
+ const tg=t.closest('[data-tog]');if(tg){const f=tg.dataset.tog;const sel=[...st.sel].map(byId).filter(Boolean);const nv=f==='fixed'?!isFixed(sel[0]):f==='props.clock'?!isClock(sel[0]):f==='props.skirt'?!(sel[0].props.skirt!==false):!getP(sel[0],f);sel.forEach(i=>setP(i,f,nv));commit();renderAll();return}
  const sc=t.closest('[data-setc]');if(sc){const f=sc.dataset.setc;[...st.sel].map(byId).forEach(i=>setP(i,f,sc.dataset.c));commit();renderAll();return}
  const rm=t.closest('[data-rmode]');if(rm){st.roomMode=rm.dataset.rmode;st.draft=null;renderRight();return}
  const pc=t.closest('[data-pickcable]');if(pc){st.cableType=pc.dataset.pickcable;renderRight();renderCanvas();return}
@@ -1759,9 +1770,9 @@ function renderTabs(){
 }
 $('#tabs').addEventListener('click',e=>{
  const d=e.target.closest('[data-delplan]');if(d){e.stopPropagation();const i=+d.dataset.delplan;if(confirm(`Ta bort "${doc.plans[i].name}"?`)){doc.plans.splice(i,1);doc.cur=Math.min(doc.cur,doc.plans.length-1);st.sel.clear();commit();renderAll()}return}
- if(e.target.closest('[data-addplan]')){modal(`<div class="mhead">Ny plan / version</div><div class="mbody" style="width:380px">${F.text('Namn','@np','Plan '+String.fromCharCode(65+doc.plans.length))}<label class="cb"><input type="radio" name="npk" value="dup" checked> Kopia av "${esc(plan().name)}"</label><label class="cb"><input type="radio" name="npk" value="empty"> Tom plan</label><label class="cb"><input type="radio" name="npk" value="rooms"> Bara rum och dörrar från "${esc(plan().name)}"</label></div><div class="mfoot"><button class="b2" data-m="close">Avbryt</button><button class="b2 pri" data-m="ok">Skapa</button></div>`,()=>{
+ if(e.target.closest('[data-addplan]')){modal(`<div class="mhead">Ny plan / version</div><div class="mbody" style="width:380px">${F.text('Namn','@np','Plan '+String.fromCharCode(65+doc.plans.length))}<label class="cb"><input type="radio" name="npk" value="dup" checked> Kopia av "${esc(plan().name)}"</label><label class="cb"><input type="radio" name="npk" value="empty"> Tom plan</label><label class="cb"><input type="radio" name="npk" value="rooms"> Bara byggnaden (ytor, väggar, dörrar, fönster) från "${esc(plan().name)}"</label><label class="cb"><input type="radio" name="npk" value="fixed"> Allt fastmonterat från "${esc(plan().name)}"</label><div class="muted" style="margin:-2px 0 0 24px;font-size:11.5px">Byggnaden plus fast utrustning som riggar, träningsplattformar, chinsräcken, brandposter och eluttag. Markera <i>Fastmonterad</i> i ett objekts egenskaper för att ta med det.</div></div><div class="mfoot"><button class="b2" data-m="close">Avbryt</button><button class="b2 pri" data-m="ok">Skapa</button></div>`,()=>{
   const n=$('#modal [data-f="@np"]').value||'Ny plan',k=$('#modal input[name=npk]:checked').value;const p=newPlan(n);
-  if(k!=='empty'){const src=clone(plan());p.items=k==='dup'?src.items:src.items.filter(i=>i.kind==='room'||i.kind==='door');p.underlay=src.underlay;const map={};p.items.forEach(i=>{const o=i.id;i.sid=i.sid||o;i.id=uid();map[o]=i.id});p.items.forEach(i=>{if(i.room&&map[i.room])i.room=map[i.room];if(i.target&&map[i.target])i.target=map[i.target]})}
+  if(k!=='empty'){const src=clone(plan());p.items=k==='dup'?src.items:src.items.filter(i=>isBuilding(i)||(k==='fixed'&&isFixed(i)));p.underlay=src.underlay;const map={};p.items.forEach(i=>{const o=i.id;i.sid=i.sid||o;i.id=uid();map[o]=i.id});p.items.forEach(i=>{if(i.room&&map[i.room])i.room=map[i.room];if(i.target&&map[i.target])i.target=map[i.target];for(const k of['a','b'])if(i.kind==='cable'&&i[k]){if(map[i[k]])i[k]=map[i[k]];else delete i[k]}if(i.props?.wall&&map[i.props.wall])i.props.wall=map[i.props.wall]})}
   doc.plans.push(p);doc.cur=doc.plans.length-1;st.sel.clear();commit();renderAll()});return}
  const t=e.target.closest('[data-plan]');if(t){doc.cur=+t.dataset.plan;st.sel.clear();st.draft=null;st.build=null;renderAll();commit()}
 });
@@ -1885,7 +1896,7 @@ $('#fImport').addEventListener('change',async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const d=JSON.parse(await f.text());if(d.app!=='tavlingsplanerare'||!d.plans)throw new Error('format');
   const who=f.name.replace(/\.tavlingsplan\.json$|\.json$/,'');let n=0;
-  for(const pl of d.plans){const p=clone(pl);p.id=uid();p.name=pl.name+' ('+who+')';const map={};p.items.forEach(i=>{const o=i.id;i.sid=i.sid||o;i.id=uid();map[o]=i.id});p.items.forEach(i=>{if(i.room&&map[i.room])i.room=map[i.room];if(i.target&&map[i.target])i.target=map[i.target]});doc.plans.push(p);n++}
+  for(const pl of d.plans){const p=clone(pl);p.id=uid();p.name=pl.name+' ('+who+')';const map={};p.items.forEach(i=>{const o=i.id;i.sid=i.sid||o;i.id=uid();map[o]=i.id});p.items.forEach(i=>{if(i.room&&map[i.room])i.room=map[i.room];if(i.target&&map[i.target])i.target=map[i.target];for(const k of['a','b'])if(i.kind==='cable'&&i[k]){if(map[i[k]])i[k]=map[i[k]];else delete i[k]}if(i.props?.wall&&map[i.props.wall])i.props.wall=map[i.props.wall]});doc.plans.push(p);n++}
   Object.assign(doc.assets,d.assets||{});
   for(const r of d.roles||[]) if(!doc.roles.some(x=>x.k===r.k)) doc.roles.push(r);
   for(const fl of d.flows||[]) if(!doc.flows.some(x=>x.id===fl.id)) doc.flows.push(fl);
@@ -3605,9 +3616,9 @@ function exampleDoc(){
  // mått + kommentarer
  L.push({id:uid(),kind:'dim',a:[1360,860],b:[1360,1260],off:-60});
  L.push({id:uid(),kind:'cmt',x:2330,y:2010,author:'Anna',text:'Behöver vi en reserverad rad för lagledare här? Flytta publiken två rader bakåt?',time:new Date().toISOString(),done:false,replies:[]});
- d.layers.power.v=false;d.layers.owl.v=false;
+
  // plan B: kopia
- const B=clone(P);B.id=uid();B.name='Plan B · Söndag';B.build=undefined;const map={};B.items.forEach(i=>{const o2=i.id;i.sid=i.sid||o2;i.id=uid();map[o2]=i.id});B.items.forEach(i=>{if(i.room)i.room=map[i.room]});d.plans.push(B);
+ const B=clone(P);B.id=uid();B.name='Plan B · Söndag';B.build=undefined;const map={};B.items.forEach(i=>{const o2=i.id;i.sid=i.sid||o2;i.id=uid();map[o2]=i.id});B.items.forEach(i=>{if(i.room)i.room=map[i.room];for(const k of['a','b'])if(i.kind==='cable'&&i[k])i[k]=map[i[k]]});d.plans.push(B);
  doc=prevDoc;return d;
 }
 
