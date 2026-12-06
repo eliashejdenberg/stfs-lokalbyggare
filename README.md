@@ -124,7 +124,7 @@ Rum och ytor är nu samma sak: **Ytor**. Det som tidigare var ytor (publik, atle
 
 ## Konditionsutrustning och hyllor
 Under *Träningshall* i biblioteket finns:
-- roddmaskin (RowErg), som kan ställas in som *Vanlig* eller *Uppställd* i egenskaperna
+- roddmaskin (RowErg), med en switch i egenskaperna: liggande till vänster, stående (uppställd för förvaring) till höger
 - SkiErg med golvstativ
 - BikeErg, Echo bike och Assault bike
 - löpband (storleken går att ändra)
