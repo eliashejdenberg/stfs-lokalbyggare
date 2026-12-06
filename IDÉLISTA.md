@@ -71,3 +71,7 @@ Idéer som ännu inte är byggda. Lägg till nya längst ner.
 
 ## 15. Domarraden med rätt avstånd direkt
 - När domarraden placeras ska domarna redan stå med rätt avstånd, det vill säga 3 m från huvuddomaren till varje sidodomare.
+
+## 16. Numrering och namn när ett rum skapas
+- Varje nytt rum får automatiskt ett nummer, till exempel Rum 1, Rum 2 och så vidare.
+- När rummet har ritats öppnas en ruta som frågar vad rummet ska heta. Numret står förifyllt, så det räcker att trycka Enter för att behålla det.
