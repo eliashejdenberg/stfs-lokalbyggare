@@ -225,3 +225,16 @@ Det finns nya roller för **Lyftare** och **Publik**. Kön (dam/herr) och klädf
 - **Autosparning:** Webbläsaren autosparar också planen, men det skyddar inte mot att webbläsardata rensas. Spara därför alltid till fil.
 
 Kortkommandon finns under **Arkiv → Kortkommandon & hjälp**.
+
+# Lokalmöbleraren (separat version)
+
+`lokalmobleraren.html` är en egen version av lokalbyggaren som möblerar en träningslokal automatiskt efter mål. `stfs-lokalbyggare.html` är oförändrad. Versionerna autosparar var för sig, men planfilerna går att öppna i båda.
+
+1. **Lokal:** skapa en tom lokal med *Ny tom lokal…*, eller öppna en plan. *Tom kopia av den här* plockar undan utrustningen till listan och behåller byggnaden.
+2. **Utrustning som finns:** fyll i vad som finns. Listan syns inte i ritningen förrän lokalen möbleras. Utrustning som redan står i rummet möbleras om. Låst utrustning står kvar.
+3. **Mål:** välj ett förval eller ställ in lyftplatser, fri golvyta, gångvägar, zoner, väggplacering och korta avstånd var för sig. Du kan också kräva en minsta fri yta och ett minsta antal lyftplatser.
+4. **Möblera lokalen:** ger tre förslag som nya planflikar: *Enligt målen*, *Mest fri yta* och *Bäst flöde*. Originalplanen ändras inte. Det som inte får plats ligger kvar i listan. Förslag som du har ändrat för hand sparas när du möblerar igen.
+
+Varje förslag kontrolleras mot regler. Krav, riktlinjer och egna värden är märkta, och källorna med länkar finns under *Regler → Källor till reglerna*. Måtten går att ändra. Utrymmet runt utrustning som saknar källa är egna planeringsvärden. Verktyget ersätter inte lokalens utrymningsplan eller tillverkarnas anvisningar.
+
+Sökningen är slumpstyrd. Tryck igen för nya förslag. Den ger bra förslag, men inte garanterat det bästa möjliga.
