@@ -3767,12 +3767,15 @@ const MOB_GOALS=[
  ['gang','Breda gångvägar','Helst 50 cm bredare gångar än kravet, och luft vid dörrarna'],
  ['zon','Samla i zoner','Lyft, styrka, maskiner och kondition var för sig'],
  ['vagg','Utrustning längs väggarna','Håller mitten av rummet öppen'],
- ['nara','Korta avstånd','Viktställ och magnesium vid plattformar, bänkar vid hantlar']];
+ ['nara','Korta avstånd','Viktställ och magnesium vid plattformar, bänkar vid hantlar'],
+ ['sikt','Fri sikt för tränaren','Höga ställ och maskiner längs väggarna, lågt i mitten'],
+ ['tavl','Kunna genomföra en tävling','Håller en yta för flak och domare fri från tunga saker, så att lokalen snabbt kan ställas om till en serietävling']];
 const MOB_PRE={
- balans:['Balanserat',{lyft:2,yta:1,gang:2,zon:2,vagg:1,nara:2}],
- tl:['Tyngdlyftning',{lyft:3,yta:0,gang:1,zon:2,vagg:0,nara:3}],
- ungdom:['Ungdomsgrupp',{lyft:1,yta:3,gang:2,zon:1,vagg:3,nara:1}],
- gym:['Öppet gym',{lyft:1,yta:0,gang:3,zon:3,vagg:2,nara:2}]};
+ balans:['Balanserat',{lyft:2,yta:1,gang:2,zon:2,vagg:1,nara:2,sikt:1,tavl:0}],
+ tavling:['Tävlingsklubb',{lyft:2,yta:1,gang:2,zon:2,vagg:1,nara:2,sikt:1,tavl:3}],
+ tl:['Tyngdlyftning',{lyft:3,yta:0,gang:1,zon:2,vagg:0,nara:3,sikt:1,tavl:1}],
+ ungdom:['Ungdomsgrupp',{lyft:1,yta:3,gang:2,zon:1,vagg:3,nara:1,sikt:3,tavl:0}],
+ gym:['Öppet gym',{lyft:1,yta:0,gang:3,zon:3,vagg:2,nara:2,sikt:2,tavl:0}]};
 const MOB_RULES={gang:120,dorr:150,plat:50,flak:100,mask:90}; // gang, dorr, flak: Lokalplanering för tyngdlyftning. plat: lokalbyggarens säkerhetszon. mask: NSCA (36 tum)
 // Källor. typ: Krav = föreskrift, Riktlinje = råd från förbund eller branschen, Eget = värde från förbundets planeringsverktyg
 const MOB_SRC={
@@ -3780,14 +3783,31 @@ const MOB_SRC={
  till:['Krav','Boverket BFS 2024:12, 1 kap. 6 §','https://rinfo.boverket.se/BFS2024-12/pdf/BFS2024-12.pdf','Rullstol: vändcirkel 1,50 m och fri passage minst 0,80 m.'],
  afs:['Krav','Arbetsmiljöverket AFS 2023:12, 4 kap.','https://www.av.se/globalassets/filer/publikationer/foreskrifter/utformning-av-arbetsplatser-afs2023-12.pdf','Normalt minst två oberoende utrymningsvägar (5 §). Vägar och dörrar för utrymning ska hållas fria från hinder (6 §).'],
  stfg:['Riktlinje','STF:s anläggningsguide','https://www.tyngdlyftning.com/download/18.297e958a18b8536cacbb36cf/1699272317030/STF%20Anl%C3%A4ggningsguide.pdf','Minst 3 × 3 m golv per lyftstation och 3 m takhöjd. Cirka 100–150 m² för en hel träningslokal.'],
- stf:['Riktlinje','STF:s tävlingsbestämmelser 2026','','Fri yta på 1 m runt tävlingsflaket (3.1.1.2) och uppvärmningsplats 3 m bred, 2,5–3 m lång (3.4.1.2).'],
+ stf:['Riktlinje','STF:s tävlingsbestämmelser 2026','https://www.tyngdlyftning.com/download/18.14437dea19afcbb841322303/1766120316516/STF%20T%C3%A4vlingsbest%C3%A4mmelser%202026.pdf','Tävlingsflak 4 × 4 m (3.4.1.1) med 1 m fritt runt om (3.1.1.2). Domarna bör sitta 4 m från flakets framkant och 3–4 m från varandra (3.1.1.9). Invägningsrum i tävlingshallen (3.3.1) och uppvärmningsplats 3 m bred, 2,5–3 m lång (3.4.1.2).'],
  nsca:['Riktlinje','NSCA, sammanfattat av Achievable','https://app.achievable.me/study/cscs/learn/facility-design-layout-and-organization','Maskiner och ställ minst 36 tum (cirka 90 cm) från varandra.'],
  lop:['Riktlinje','Precors manual (EN och ASTM)','https://www.manualslib.com/manual/886465/Precor-P30.html?page=7','Löpband: 2 m fritt bakom och 0,5 m på varje sida.'],
  se:['Riktlinje','Sport England, Fitness and Exercise Spaces','https://documents.woking.gov.uk/WokingFootballClub/CORE%20DOCUMENTS/CD6.15%20Sport%20England%20Fitness%20and%20Exercise%20Spaces.pdf','Cirka 5 m² golv per redskap inklusive gångar. Takhöjd inte under 2,7 m.'],
  ff:['Riktlinje','Norsk vägledning för funktionell fitness 2026','https://www.godeidrettsanlegg.no/sites/default/files/bilder/Veileder%20for%20Functional%20Fitnessanlegg%20%282026%29.pdf','Rigg: takhöjd minst 3,5 m.'],
+ serie:['Krav','STF:s seriebestämmelser 2026','https://www.tyngdlyftning.com/download/18.14437dea19afcbb841322302/1766120316437/STF%20Seriebest%C3%A4mmelser%202026.pdf','Tre domare, varav en från annan förening, för att resultaten ska räknas i rankingen (3.2.4). Hela laget tävlar på samma plats och dag (3.2) och tävlingen körs i OWLCMS (3.4).'],
+ usaw:['Riktlinje','USA Weightlifting, arrangörsguide','https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/bltd5de9851be8e33a4/6579dadd7cf4a94fa4f5dcba/updated_links_-_hosting_a_usa_weightlifting_sanctioned_event_2023.pdf','Minst en uppvärmningsplattform per fyra lyftare, minst 2 fot (cirka 60 cm) säkerhetszon runt varje, och domarna cirka 4 m från flaket.'],
+ bwl:['Riktlinje','British Weight Lifting, regionala tävlingar 2026','https://britishweightlifting.org/resources/2026-regional-open-club-information-pack-181225171135.pdf','Tävlingsyta minst 8 × 8 m och minst 1 m mellan uppvärmningsplattformarna.'],
+ za:['Riktlinje','Sydafrikas förbund, lokala tävlingar 2026','https://www.saweightlifting.co.za/wp-content/uploads/2026/04/SAWF_LocalComp_Guidelines_V1_20260419_signed.pdf','Speakerns bord mellan flaket och uppvärmningen, med sikt mot domarna och nåbart för coacher. Högst 3 lyftare per uppvärmningsplattform och 16 per grupp.'],
+ tsac:['Riktlinje','NSCA TSAC-F, sammanfattat av Open Exam Prep','https://open-exam-prep.com/study-guides/nsca-tsac-f/facility-admin-policies-ethics/facility-design-traffic-flow','0,9–1,2 m fritt runt lyftplattformar, huvudgångar på 1,2–1,5 m och viktförvaring inom 0,9 m från stationen.'],
+ no:['Riktlinje','Norsk vägledning för styrkelyftslokaler','https://www.godeidrettsanlegg.no/sites/default/files/bilder/Treningsanlegg-for-styrkel%C3%B8ft.pdf','Station för knäböj, bänk och mark minst 3 m bred och 2,4 m djup. Cirka 150 m² för 8–10 samtidiga och 300 m² för en större klubb med cirka 15 samtidiga.'],
  eget:['Eget','Lokalplanering för tyngdlyftning','','Gång 1,2 m, fri yta 1,5 m innanför dörrar och fri väg från dörr till alla zoner. Mellan plattformar gäller lokalbyggarens säkerhetszon på 50 cm.']};
-const mobDef=()=>({room:'',equip:[],goals:{...MOB_PRE.balans[1]},tYta:0,tLyft:0,pers:0,miss:'equip',keepFixed:false,rules:{...MOB_RULES}});
-function mob(pl){pl=pl||plan();const d=mobDef();if(!pl.lm)pl.lm=d;for(const k in d)if(pl.lm[k]===undefined)pl.lm[k]=d[k];for(const k in MOB_RULES)if(pl.lm.rules[k]===undefined)pl.lm.rules[k]=MOB_RULES[k];return pl.lm}
+// Tips från andra länder: [land, råd, källa, länk]
+const MOB_TIPS=[
+ ['USA','Höga maskiner längs väggarna och låga i mitten, så att tränaren ser hela rummet. Målet Fri sikt för tränaren följer rådet.','Kursmaterial, SUNY Cortland','https://web.cortland.edu/buckenmeyerp/neuro14.htm'],
+ ['USA','Lägg lyften bort från fönster, speglar och stråk där många går. Verktyget drar plattformar från dörrarna när gångvägar är ett mål.','Kursmaterial, SUNY Cortland','https://web.cortland.edu/buckenmeyerp/neuro14.htm'],
+ ['USA','Plattformarna på en rad, magnesium mellan varannan och viktställ mellan plattformarna.','Catalyst Athletics lokal','https://performancemenu.com/article/485/The-New-Digs-Catalyst-Athletics/'],
+ ['USA','Lägg uppvärmningen intill tävlingsflaket, så att coacherna ser flaket. Lämna gott om plats runt varje plattform för lyftare och coacher.','USA Weightlifting, Putting on a meet','https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/bltcad20826cc7c9376/649cd4947c84d203c8c2a4bc/Putting_on_a_meet.pdf'],
+ ['Storbritannien','Högst 16 lyftare per grupp och cirka 10 minuter per lyftare. Storbild så att publiken ser resultaten.','British Weight Lifting, klubbguide','https://britishweightlifting.org/resources/club-guide---how-to-host-a-tier-3-event-130826154100.pdf'],
+ ['Storbritannien','Fyll inte hela golvet. Köp 70–80 procent av utrustningen först och komplettera när ni ser hur lokalen används.','Health Club Management','https://www.healthclubmanagement.co.uk/health-club-management-features/Gym-design-Futureproof/37493?subscriber=y'],
+ ['Australien','Huvudgång minst 1,5 m, två vägar till varje del av lokalen och hantlar längs vägg med 2–3 m fritt framför.','Verve Fitness','https://www.vervefitness.com.au/blogs/all/how-to-plan-a-gym-floor-layout-design-principles'],
+ ['Kanada','Skilj uppvärmningen från tävlingsytan med en avskärmning, och ha viktställ och magnesium vid flaket.','Quebecs förbund, arrangörspolicy','https://www.qwa.org/wp-includes/docs/QWA%20Event%20Hosting%20Policy.pdf'],
+ ['Norge','Styrkelyft: bygg upp plattformar för böj och mark på stötdämpande skivor. Det minskar ljudet mot grannar.','Vägledning för styrkelyftslokaler','https://www.godeidrettsanlegg.no/sites/default/files/bilder/Treningsanlegg-for-styrkel%C3%B8ft.pdf']];
+const mobDef=()=>({room:'',equip:[],goals:{...MOB_PRE.balans[1]},tYta:0,tLyft:0,pers:0,miss:'equip',keepFixed:false,rules:{...MOB_RULES},tv:{lift:10,pub:20,platFix:false}});
+function mob(pl){pl=pl||plan();const d=mobDef();if(!pl.lm)pl.lm=d;for(const k in d)if(pl.lm[k]===undefined)pl.lm[k]=d[k];for(const k in MOB_RULES)if(pl.lm.rules[k]===undefined)pl.lm.rules[k]=MOB_RULES[k];for(const [k] of MOB_GOALS)if(pl.lm.goals[k]===undefined)pl.lm.goals[k]=0;return pl.lm}
 function mobRooms(pl){return (pl||plan()).items.filter(i=>i.kind==='room'&&polyArea(i.pts)>2e4)}
 function mobRoom(pl){pl=pl||plan();const L=mobRooms(pl),m=mob(pl);return L.find(r=>r.id===m.room)||L.find(r=>r.rk==='Träningshall')||L.slice().sort((a,b)=>polyArea(b.pts)-polyArea(a.pts))[0]||null}
 function mobInRoom(r,L){const K=roomKids(r,L);return i=>i.x!=null&&inPoly(i.x,i.y,r.pts)&&!K.some(k=>inPoly(i.x,i.y,k.pts))}
@@ -3856,10 +3876,139 @@ function mobMaxRect(g,free,ms){const {nx,ny}=g,h=new Int32Array(nx+1),st1=new In
   for(let i=0;i<=nx;i++){const cur=i<nx?h[i]:0;while(sp&&h[st1[sp-1]]>=cur){const t=h[st1[--sp]],l=sp?st1[sp-1]+1:0,w=i-l;if(t>=ms&&w>=ms&&t*w>best.a)best={a:t*w,x:l,y:j-t+1,w,h:t}}st1[sp++]=i}}
  return best}
 
+/* ---------- tävling: hitta en yta som är lätt att ställa om, och bygg tävlingsläget ---------- */
+// Så jobbigt är det att flytta: högst 1 = lätt, högst 3 = två personer, mer = tungt. 99 = står kvar. Egna planeringsvärden.
+const TV_COST={chalk:.4,chair:.2,seats:.6,bench:.5,plyo:.5,sticks:.3,scale:.4,bar:.4,rack:1,tbench:1,rowerg:.8,bikeerg:.8,echobike:1,assaultbike:1,barstore:1,table:.8,sofa:2,kbrack:2,pullbox:2,jerkbox:2,skierg:2,ghd:2,shelfunit:2,squatrack:2,trainPlat:2.5,warmPlat:2,compPlat:4,multirack:5,dbrack:5,treadmill:5,powerrack:8,machine:8,platformRun:99,rig:99,chinbar:99,shelf:99,gunrack:99};
+const TV_LV=[{w:800,back:300,front:680,ref:400,rx:350},{w:700,back:300,front:540,ref:300,rx:300}]; // mått från flakets mitt. ref = domarnas avstånd från flakets framkant
+const TV_ROT=[180,-90,0,90]; // domarnas sida: upp, höger, ned, vänster
+const TV_FIX=new Set(['compPlat','podium','bom','stairs']);
+const MOB_TALL=new Set(['powerrack','multirack','squatrack','rig','machine','skierg','barstore','shelf','shelfunit','chinbar']);
+const tvWarm=n=>Math.max(2,Math.ceil(n/3));
+const tvCost=(o,m)=>o.fixed===true||m.tv.platFix&&(o.type==='trainPlat'||o.type==='warmPlat')?99:TV_COST[o.type]??1;
+const tvRows=(m,w)=>m.tv.pub?Math.min(3,Math.ceil(m.tv.pub/Math.floor((w-45)/60+1))):0;
+function tvBlocked(g){const B=new Uint8Array(g.N);for(let k=0;k<g.N;k++)B[k]=g.wall[k]||g.nob[k]||g.fix[k]?1:0;return B}
+function tvRect(g,S,m,lv,d,fx,fy){ // ytan för nivå lv med flakets mitt i cellen (fx,fy)
+ const L=TV_LV[lv],r=g.res,W=Math.ceil(L.w/r),bk=Math.ceil(L.back/r),fr=Math.ceil(L.front/r),x=d%2?(d===1?fx-bk:fx-fr):Math.round(fx-W/2),y=d%2?Math.round(fy-W/2):(d===2?fy-bk:fy-fr),w=d%2?bk+fr:W,h=d%2?W:bk+fr;
+ if(x<0||y<0||x+w>g.nx||y+h>g.ny||mobSum(g,S,x,y,x+w,y+h))return null;
+ const n=tvRows(m,L.w),q=n?Math.ceil((90+n*88)/r):0,s=d===0?[x,y-q,x+w,y]:d===1?[x+w,y,x+w+q,y+h]:d===2?[x,y+h,x+w,y+h+q]:[x-q,y,x,y+h];
+ return {lv,d,fx,fy,x,y,w,h,s,sw:q?mobSum(g,S,...s,1)/((s[2]-s[0])*(s[3]-s[1])):0}}
+function tvCands(g,m){const S=mobInt(g,(B=>k=>B[k])(tvBlocked(g))),out=[],st0=Math.max(2,Math.round(Math.sqrt(g.N)/55));
+ for(const lv of [0,1])for(let d=0;d<4;d++)for(let y=0;y<g.ny;y+=st0)for(let x=0;x<g.nx;x+=st0){const c=tvRect(g,S,m,lv,d,x,y);if(c)out.push(c)}
+ return {S,L:out}}
+// boxes: {x0,y0,x1,y1,c:kostnad,lift,plat,flak}. Lägst poäng är lättast att ställa om.
+function tvBest(g,C,boxes,m){
+ const need=tvWarm(m.tv.lift),tot=boxes.reduce((s,b)=>s+(b.plat&&!b.flak?b.lift:0),0),fl=boxes.find(b=>b.flak);let best=null;
+ const hit=(b,x0,y0,x1,y1)=>b.x0<x1&&b.x1>x0&&b.y0<y1&&b.y1>y0;
+ const test=(c,anch)=>{let cost=0,sc=0,w=tot,big=0;
+  for(const b of boxes){if(b===fl){if(!anch)cost+=b.c;continue}if(hit(b,c.x,c.y,c.x+c.w,c.y+c.h)){if(b.c>=99)return;cost+=b.c;if(b.c>3)big++;if(b.plat)w-=b.lift}else if(c.s[2]>c.s[0]&&c.s[3]>c.s[1]&&hit(b,...c.s))sc+=Math.min(b.c,5)}
+  const v=cost+sc*.4+c.sw*3+(c.lv?7:0)+Math.max(0,Math.min(need,tot)-w)*2;if(!best||v<best.v)best={v,cost,c,warm:w,anch,big}};
+ for(const c of C.L)test(c,false);
+ if(fl){const fx=Math.round((fl.x0+fl.x1)/2),fy=Math.round((fl.y0+fl.y1)/2);for(const lv of [0,1])for(let d=0;d<4;d++){const c=tvRect(g,C.S,m,lv,d,fx,fy);if(c)test(c,true)}}
+ if(best){best.need=need;best.mv=boxes.filter(b=>b===fl?!best.anch:hit(b,best.c.x,best.c.y,best.c.x+best.c.w,best.c.y+best.c.h))}
+ return best}
+const tvHow=c=>c<=1?'lätt':c<=3?'två personer':'tungt';
+function tvBox(g,u){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of u.parts)for(const q of corners(p.o)){const [x,y]=g.toL(q);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ const f=v=>Math.floor(v+.05),c=v=>Math.ceil(v-.05);return {x0:f((x0-g.X0)/g.res),y0:f((y0-g.Y0)/g.res),x1:c((x1-g.X0)/g.res),y1:c((y1-g.Y0)/g.res)}}
+function tvUnitCost(u,m){return u.parts.reduce((s,p)=>Math.max(s,99*(tvCost(p.o,m)>=99))+(tvCost(p.o,m)>=99?0:tvCost(p.o,m)),0)}
+function tvMake(){
+ const src=plan();if(src.lm?.tv?.made){toast('Det här är redan ett tävlingsläge. Gå till planen du vill ställa om.');return}
+ const m0=mob(src),r0=mobRoom(src);if(!r0){toast('Rita ett rum först');return}
+ const p=mobClone(src,src.name.split(' · ')[0].slice(0,24)+' · Tävlingsläge'),m=mob(p),r=mobRoom(p);m.room=r.id;
+ const mv=mobMovers(p,r),lockF=p.items.filter(i=>i.kind==='obj'&&TV_FIX.has(i.type)&&!mv.includes(i));
+ const rest={...p,items:p.items.filter(i=>!lockF.includes(i))},g=mobGrid(rest,r,m),C=tvCands(g,m),U=mobUnits(mv,m.rules);
+ const Lk=lockF.find(i=>i.type==='compPlat'&&mobInRoom(r,p.items)(i));if(Lk)U.push(...mobUnits([Lk],m.rules));
+ const B=U.map(u=>({...tvBox(g,u),c:u.main===Lk?99:tvUnitCost(u,m),lift:u.lift,plat:u.plat,flak:u.type==='compPlat'?1:0,u})),b=tvBest(g,C,B,m);
+ if(!b||Lk&&!b.anch){toast(`Hittar ingen fri yta på minst ${fmt(TV_LV[1].w/100)} × ${fmt((TV_LV[1].back+TV_LV[1].front)/100,1)} m utanför dörrarnas fria yta. Flytta på fast utrustning eller lås upp plattformar.`);return}
+ const {c}=b,L=TV_LV[c.lv],res=g.res,{nx,ny,N}=g,th=TV_ROT[c.d],cel=v=>Math.max(1,Math.ceil(v/res-1e-6));
+ // mallens läge (flakets mitt i origo, domarna nedåt) till rutnät och ritning
+ const F0=b.anch?(()=>{const f=B.find(q=>q.flak).u.main,q=g.toL([f.x,f.y]);return [(q[0]-g.X0)/res,(q[1]-g.Y0)/res]})():[c.fx,c.fy];
+ const toG=(x,y)=>{const q=rotPt([x,y],[0,0],th);return [F0[0]+q[0]/res,F0[1]+q[1]/res]},gW=(x,y)=>g.toW([g.X0+x*res,g.Y0+y*res]).map(v=>Math.round(v*10)/10);
+ const put=(t,x,y,rot,ex)=>{const q=gW(...toG(x,y)),o=mkObj(t,q[0],q[1],{rot:nrm((rot||0)+th+g.ang),...ex});o.sid='tv-'+t+Math.round(x)+'_'+Math.round(y);p.items.push(o);return o};
+ const occ=new Uint8Array(N),body=new Uint8Array(N),fillR=(A,x0,y0,x1,y1)=>{for(let j=Math.max(0,y0);j<Math.min(ny,y1);j++)A.fill(1,j*nx+Math.max(0,x0),j*nx+Math.min(nx,Math.max(0,x1)))};
+ for(let k=0;k<N;k++){body[k]=g.wall[k]||g.fix[k]?1:0;occ[k]=body[k]||g.nob[k]?1:0}
+ fillR(occ,c.x,c.y,c.x+c.w,c.y+c.h);const goals=[{n:'tävlingsytan',x0:c.x,y0:c.y,x1:c.x+c.w,y1:c.y+c.h,must:1}];
+ const moved=new Set(b.mv.map(q=>q.u));
+ // lätta saker på publikens plats flyttas också
+ if(c.s[2]>c.s[0]&&c.s[3]>c.s[1])for(const q of B)if(!moved.has(q.u)&&!q.flak&&q.c<=1&&!(q.u.comp)&&q.x0<c.s[2]&&q.x1>c.s[0]&&q.y0<c.s[3]&&q.y1>c.s[1])moved.add(q.u);
+ const warmB=B.filter(q=>!moved.has(q.u)&&q.plat&&!q.flak);
+ for(const q of B)if(!moved.has(q.u)&&!q.flak){fillR(body,q.x0,q.y0,q.x1,q.y1);const e=q.plat?cel(50):0;fillR(occ,q.x0-e,q.y0-e,q.x1+e,q.y1+e);if(q.plat)goals.push({n:'uppvärmningen',...q})}
+ // domarna och flaket räknas som hinder, men inte hela tävlingsytan
+ const mark=(x,y,w,h)=>{const a=toG(x-w/2,y-h/2),e=toG(x+w/2,y+h/2);return [Math.floor(Math.min(a[0],e[0])+.01),Math.floor(Math.min(a[1],e[1])+.01),Math.ceil(Math.max(a[0],e[0])-.01),Math.ceil(Math.max(a[1],e[1])-.01)]};
+ const GW=cel(90);
+ const reachOk=()=>{const I=mobInt(g,k=>body[k]),mx=nx-GW+1,my=ny-GW+1,seen=new Uint8Array(Math.max(1,mx*my)),Q=[],ok=(i,j)=>mobSum(g,I,i,j,i+GW,j+GW)===0;if(mx<1||my<1)return new Set();
+  if(g.doors.length){const k0=g.doors.slice().sort((a,q)=>q.d.w-a.d.w)[0];for(const k of k0.c){const i=k%nx,j=(k/nx)|0;for(let y=Math.max(0,j-GW+1);y<=Math.min(my-1,j);y+=2)for(let x=Math.max(0,i-GW+1);x<=Math.min(mx-1,i);x+=2)if(!seen[y*mx+x]&&ok(x,y)){seen[y*mx+x]=1;Q.push(y*mx+x)}}}
+  else{let s=-1;for(let k=0;k<mx*my&&s<0;k++)if(ok(k%mx,(k/mx)|0))s=k;if(s>=0){seen[s]=1;Q.push(s)}}
+  for(let a=0;a<Q.length;a++){const k=Q[a],i=k%mx,j=(k/mx)|0;for(const [x,y] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])if(x>=0&&y>=0&&x<mx&&y<my&&!seen[y*mx+x]&&ok(x,y)){seen[y*mx+x]=1;Q.push(y*mx+x)}}
+  const S=new Int32Array((mx+1)*(my+1));for(let j=0;j<my;j++){let s=0;for(let i=0;i<mx;i++){s+=seen[j*mx+i];S[(j+1)*(mx+1)+i+1]=S[j*(mx+1)+i+1]+s}}
+  const e=cel(50),hit=q=>{const x0=Math.max(0,q.x0-e-GW+1),y0=Math.max(0,q.y0-e-GW+1),x1=Math.min(mx,q.x1+e),y1=Math.min(my,q.y1+e);return x1>x0&&y1>y0&&S[y1*(mx+1)+x1]-S[y0*(mx+1)+x1]-S[y1*(mx+1)+x0]+S[y0*(mx+1)+x0]>0},R0=new Set();
+  goals.forEach((q,i)=>{if(hit(q))R0.add(i)});g.doors.forEach((d,i)=>{let a=0;for(const k of d.c){const q=k%nx,j=(k/nx)|0;for(let y=Math.max(0,j-GW+1);y<=Math.min(my-1,j)&&!a;y+=2)for(let x=Math.max(0,q-GW+1);x<=Math.min(mx-1,q);x+=2)if(seen[y*mx+x]){a=1;break}if(a)break}if(a)R0.add('d'+i)});return R0};
+ // flaket och fasta delar i tävlingsytan
+ const ex=lockF.filter(o=>o.type==='podium'),flakU=B.find(q=>q.flak);let flakNew=false;
+ if(!flakU){put('compPlat',0,0,0);flakNew=true}else if(!b.anch){const q=gW(...F0);flakU.u.parts.forEach(x=>{const t=rotPt([x.dx,x.dy],[0,0],th+g.ang);x.o.x=q[0]+t[0];x.o.y=q[1]+t[1];x.o.rot=nrm(x.rot+th+g.ang)})}
+ const fz=ex.length?0:1,block=(x,y,w,h)=>fillR(body,...mark(x,y,w,h));block(0,0,400,400);
+ // lyftaren kommer in från den sida där uppvärmningen är
+ let side=1;if(warmB.length){const mxx=warmB.reduce((s,q)=>s+(q.x0+q.x1)/2,0)/warmB.length,myy=warmB.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/warmB.length,q=rotPt([(mxx-F0[0])*res,(myy-F0[1])*res],[0,0],-th);side=q[0]<0?-1:1}
+ L.rx&&[-L.rx,0,L.rx].forEach((x,i)=>{const y=200+L.ref;if(c.lv===0){put('table',x,y-30,0,{w:80,h:60});put('role',x,y+40,-90,{label:'D'+(i+1),props:{role:'D'}});block(x,y+10,80,140)}else{put('role',x,y,-90,{label:'D'+(i+1),props:{role:'D'}});block(x,y,80,80)}});
+ const steps=[],spare=[...moved].find(u=>u.parts.length===1&&u.type==='rack')||U.find(u=>u.parts.length===1&&u.type==='rack'&&!warmB.some(q=>rectDist(corners(q.u.main),corners(u.main))<60));
+ if(fz){for(const y of [-60,0])put('chair',side*325,y,side>0?180:0);
+  if(spare){moved.delete(spare);const q=gW(...toG(-side*325,40));Object.assign(spare.main,{x:q[0],y:q[1],rot:nrm(th+g.ang)});const bx=B.find(q=>q.u===spare);bx.used=1;steps.push(['Viktställ','till flaket',1])}else put('rack',-side*325,40,0);
+  const ch=[...moved].find(u=>u.type==='chalk'&&u.parts.length===1);if(ch){moved.delete(ch);const q=gW(...toG(side*325,-190));ch.main.x=q[0];ch.main.y=q[1];steps.push(['Magnesium','till flaket',.4])}else put('chalk',side*325,-190,0);
+  block(side*325,-30,45,105);block(-side*325,40,45,100);block(side*325,-190,50,50)}
+ const occI=()=>mobInt(g,k=>occ[k]);
+ // lägger en rektangel (mallens w × h, vriden k) så nära en punkt som möjligt
+ const spot=(ws,near,ok,pen)=>{const S=occI(),out=[],sp=nx*ny>25000?3:2;for(const [w,h,k] of ws)for(let y=0;y<=ny-h;y+=1){for(let x=y%sp;x<=nx-w;x+=sp){if(mobSum(g,S,x,y,x+w,y+h))continue;if(ok&&!ok(x,y,w,h,k))continue;out.push({x,y,w,h,k,v:hyp(x+w/2-near[0],y+h/2-near[1])*res/100+(pen?pen(x,y,w,h,k):0)})}}return out.sort((a,q)=>a.v-q.v)};
+ const tl=(w,h)=>c.d%2?[cel(h),cel(w)]:[cel(w),cel(h)],inv=(x,y)=>rotPt([(x-F0[0])*res,(y-F0[1])*res],[0,0],-th);
+ const base0=reachOk(),keep=R1=>[...base0].every(k=>R1.has(k));
+ const tryPut=(cands,goal)=>{let last=null,n=0;for(const q of cands){if(last&&hyp(q.x-last.x,q.y-last.y)<cel(60))continue;if(++n>10)break;last=q;const sb=body.slice(),so=occ.slice();fillR(body,q.x,q.y,q.x+q.w,q.y+q.h);fillR(occ,q.x,q.y,q.x+q.w,q.y+q.h);const gl={...goal,x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h};if(goal)goals.push(gl);const R1=reachOk();if(keep(R1)&&(!goal||R1.has(goals.length-1))){if(goal)base0.add(goals.length-1);return q}if(goal)goals.pop();body.set(sb);occ.set(so)}return null};
+ const miss=[];
+ // sekretariat och speaker på lyftarens sida, coachbord vid uppvärmningen
+ const sek=tryPut(spot([[...tl(150,180),0]],toG(side*(L.w/2+75),60),(x,y,w,h)=>{const q=inv(x+w/2,y+h/2);return Math.abs(q[0])>L.w/2},(x,y,w,h)=>Math.sign(inv(x+w/2,y+h/2)[0])===side?0:4),{n:'sekretariatet'});
+ if(sek){const q=inv(sek.x+sek.w/2,sek.y+sek.h/2),s=Math.sign(q[0]);put('table',q[0]-s*35,q[1],90,{label:'Speaker'});put('role',q[0]+s*35,q[1]-45,s>0?180:0,{props:{role:'TS'}});put('role',q[0]+s*35,q[1]+45,s>0?180:0,{props:{role:'SP'}})}else miss.push('sekretariat');
+ const wc=warmB.length?[warmB.reduce((s,q)=>s+(q.x0+q.x1)/2,0)/warmB.length,warmB.reduce((s,q)=>s+(q.y0+q.y1)/2,0)/warmB.length]:toG(side*(L.w/2+75),-200),mid=toG(side*L.w/2,-200).map((v,i)=>(v+wc[i])/2);
+ const cm=tryPut(spot([[...tl(120,120),0]],mid),{n:'coachbordet'});
+ if(cm){const q=inv(cm.x+cm.w/2,cm.y+cm.h/2);put('table',q[0],q[1]-30,0,{w:120,h:60,label:'Coachbord'});put('role',q[0],q[1]+20,-90,{props:{role:'CM'}})}else miss.push('coachbord');
+ // publik: framför flaket, annars vid sidorna
+ let left=m.tv.pub,seated=0;
+ for(let t=0;t<6&&left>0;t++){let done=null;const opt=[];for(let rw=3;rw>=1;rw--)for(const cl of [12,10,8,6,5,4]){if(rw*cl>left+3)continue;opt.push([rw,cl])}if(left<4)opt.push([1,4]);opt.sort((a,q)=>q[0]*q[1]-a[0]*a[1]);
+  for(const [rw,cl] of opt){const w=(cl-1)*60+45,h=(rw-1)*88+45,ws=[[...tl(w,h),0]];const [a1,a2]=tl(h,w);ws.push([a1,a2,1],[a1,a2,-1]);
+   const S=spot(ws,toG(0,L.front+90+h/2),(x,y,ww,hh,k)=>{const q=inv(x+ww/2,y+hh/2);return k===0?q[1]-h/2>=L.front+85:Math.sign(q[0])===k&&Math.abs(q[0])-h/2>=L.w/2+85&&q[1]>-250},(x,y,ww,hh,k)=>k?4:0);
+   const q=tryPut(S,{n:'publiken'});if(q){done=[q,rw,cl,w,h];break}}
+  if(!done)break;const [q,rw,cl]=done,z=inv(q.x+q.w/2,q.y+q.h/2);put('seats',z[0],z[1],q.k===0?0:q.k>0?-90:90,{props:{rows:rw,cols:cl,sx:60,sy:88}});seated+=rw*cl;left-=rw*cl}
+ // det som flyttas får en ny plats i rummet, annars bärs det ut
+ const outL=[],inL=[];
+ for(const u of [...moved].filter(u=>u.type!=='compPlat').sort((a,q)=>q.w0*q.h0-a.w0*a.h0)){const bx=B.find(q=>q.u===u),w=cel(u.w0-2*(u.pad||0)),h=cel(u.h0),ws=[0,1,2,3].slice(0,u.plat||w===h?2:4).map(k=>k%2?[h,w,k]:[w,h,k]);
+  const S=spot(ws,[(bx.x0+bx.x1)/2,(bx.y0+bx.y1)/2],null,(x,y,ww,hh)=>{const e=Math.max(mobSum(g,g.Sw||(g.Sw=mobInt(g,k=>g.wall[k])),x,y-1,x+ww,y,1)/ww,mobSum(g,g.Sw,x,y+hh,x+ww,y+hh+1,1)/ww,mobSum(g,g.Sw,x-1,y,x,y+hh,1)/hh,mobSum(g,g.Sw,x+ww,y,x+ww+1,y+hh,1)/hh);return e>.9?0:3});
+  const q=tryPut(S),nm=u.parts.length>1&&u.plat?TYPES[u.type].n+' med det som står på':mobEqName(u.main);
+  if(q){const w0=gW(q.x+q.w/2,q.y+q.h/2),a=q.k*90+g.ang;u.parts.forEach(x=>{const t=rotPt([x.dx,x.dy],[0,0],a);x.o.x=w0[0]+t[0];x.o.y=w0[1]+t[1];x.o.rot=nrm(x.rot+a)});inL.push(u);steps.push([nm,'åt sidan i rummet',bx.c])}else{outL.push(u);steps.push([nm,'bärs ut',bx.c])}}
+ if(outL.length)mobPick(p,new Set(outL.flatMap(u=>u.parts.map(x=>x.o))));
+ if(flakU&&!b.anch)steps.push(['Tävlingsflak','till tävlingsytan',4]);
+ let ti=0;warmB.forEach(q=>{if(q.u.main.type==='trainPlat'||q.u.main.type==='warmPlat')q.u.main.label='U'+(++ti)});
+ const e0=toG(side*(L.w/2-10),-250),ew=gW(...e0),en=mkObj('entry',ew[0],ew[1],{rot:nrm((side>0?180:0)+th+g.ang)});p.items.push(en);
+ p.items=p.items.filter(i=>i.kind!=='dim'||!0);const warm=warmB.reduce((s,q)=>s+q.lift,0),R1=reachOk(),bad=goals.filter((q,i)=>!R1.has(i)).map(q=>q.n),bd=g.doors.filter((d,i)=>!R1.has('d'+i)).length;
+ const by={};for(const [n,t,k] of steps){const z=n+'|'+t+'|'+tvHow(k);by[z]=(by[z]||0)+1}
+ const need=tvWarm(m.tv.lift),us=Math.ceil(m.tv.lift/4),cc=v=>fmt(v/100,1).replace(/,0$/,''),Rr=[],add=(s,t,v,src)=>Rr.push({s,t,v,src}),iv=p.items.some(i=>i.kind==='room'&&i.rk==='Invägning');
+ add(flakNew?'mid':'ok','Tävlingsflak på 4 × 4 m med 1 m fritt runt om',flakNew?'Inget tävlingsflak finns i listan. Låna eller bygg ett.':'Finns och får plats','stf');
+ add(c.lv?'mid':'ok','Domarna cirka 4 m från flakets framkant',c.lv?'Rummet ger 3 m. Regeln är en rekommendation (bör).':'4 m, med 3,5 m mellan domarna','stf');
+ add(warm>=need?'ok':warm>=us?'mid':'bad',`Uppvärmningsplatser för ${m.tv.lift} lyftare per grupp`,`${warm} kvar. Högst 3 lyftare per plattform ger ${need}. USA:s minimum, en per 4 lyftare, ger ${us}.`,'usaw');
+ if(m.tv.pub)add(seated>=m.tv.pub?'ok':'mid',`Sittplatser för ${m.tv.pub} i publiken`,`${seated} får plats`);
+ if(miss.length)add('bad','Bord för sekretariat, speaker och coacher',`Får inte plats: ${miss.join(', ')}`,'za');else add('ok','Bord för sekretariat, speaker och coacher','Speakern bredvid tävlingsytan och coachbordet mot uppvärmningen','za');
+ add(bad.length||bd?'bad':'ok','Fri väg på 0,9 m från dörr till allt',bad.length||bd?`Går inte att nå: ${[...new Set(bad)].join(', ')}${bd?' '+bd+' dörr':''}`:'Allt nås, och dörrarna är fria','shb');
+ add(iv?'ok':'info','Invägningsrum i tävlingshallen',iv?'Finns i planen':'Inget är ritat. Bestäm till exempel ett omklädningsrum.','stf');
+ add('info','Tre domare, varav en från en annan förening, och OWLCMS','Krävs i serien för seniorer för att resultaten ska räknas i rankingen.','serie');
+ delete m.res;delete m.sig;delete m.from;m.tv={...m.tv,made:1,src:src.id,srcName:src.name,lv:c.lv,steps:Object.entries(by).map(([k,n])=>[n,...k.split('|')]),n:steps.length,out:outL.length,rules:Rr,warm,seated};
+ doc.plans=doc.plans.filter(q=>q===src||!(q.lm?.tv?.made&&q.lm.tv.src===src.id&&q.lm.sig===mobSig(q)));doc.plans.splice(doc.plans.indexOf(src)+1,0,p);
+ // förslagen ska ligga intill varandra: lägg tävlingsläget sist i gruppen
+ if(src.lm.from){doc.plans=doc.plans.filter(q=>q!==p);let at=doc.plans.indexOf(src);while(doc.plans[at+1]&&(doc.plans[at+1].lm?.from===src.lm.from||doc.plans[at+1].lm?.tv?.made))at++;doc.plans.splice(at+1,0,p)}
+ m.sig=mobSig(p);doc.cur=doc.plans.indexOf(p);st.sel.clear();st.rtab='mob';commit();fitView();renderAll();toast(`Tävlingsläge klart. ${steps.length} saker flyttas.`)}
+function tvHtml(){const q=plan().lm.tv,mk={ok:['✓','st-ok'],bad:['✕','st-bad'],mid:['!','st-mid'],info:['i','muted']},si=doc.plans.findIndex(p=>p.id===q.src);
+ return `<div class="sec"><b style="font-size:13px">${esc(plan().name)}</b><div class="mobin">Bygger på ${esc(q.srcName)}. Originalplanen är oförändrad.</div>${si>=0?`<div class="brow"><button class="b2" data-mobgo="${si}">Till träningsläget</button></div>`:''}</div>
+ <div class="sec"><b class="mobh">Så ställer ni om (${q.n} saker flyttas)</b>${q.steps.length?`<table class="t">${q.steps.map(([n,a,t,h])=>`<tr><td>${n} × ${esc(a)}<small style="display:block;color:var(--mut)">${esc(t)}</small></td><td class="r">${h}</td></tr>`).join('')}</table>`:'<div class="muted">Inget behöver flyttas undan.</div>'}<div class="note">Ställ sedan ut flak, domare, bord och stolar enligt ritningen. Hur tungt något är att flytta är en egen uppskattning.${q.out?' Det som bärs ut ligger i planens utrustningslista.':''}</div></div>
+ <div class="sec"><b class="mobh">Kontroll inför serietävling</b>${q.rules.map(r=>`<div class="mobru"><span class="${mk[r.s][1]}">${mk[r.s][0]}</span><div>${esc(r.t)}<small>${esc(r.v)}${r.src?` · ${mobSrcA(r.src)}`:''}</small></div></div>`).join('')}</div>`}
+const mobSrcA=k=>`${MOB_SRC[k][0]}: ${MOB_SRC[k][2]?`<a href="${MOB_SRC[k][2]}" target="_blank" rel="noopener">${esc(MOB_SRC[k][1])}</a>`:esc(MOB_SRC[k][1])}`;
 /* ---------- sökning ---------- */
 async function mobSolve(g,units,G,m,seed,ms,tick){
  const {nx,ny,res,N}=g,rnd=mobRng(seed),cel=v=>Math.max(0,Math.ceil(v/res-1e-6)),diag=hyp(nx,ny),gw=Math.max(1,cel(m.rules.gang)),tA=m.tYta*1e4/res/res;
- units.forEach((u,i)=>{u.i=i;const w=Math.max(1,cel(u.w0)),h=Math.max(1,cel(u.h0));
+ units.forEach((u,i)=>{u.i=i;u.tall=MOB_TALL.has(u.type);const w=Math.max(1,cel(u.w0)),h=Math.max(1,cel(u.h0));
   u.R=[0,1,2,3].map(k=>{const c=[0,0,0,0],q=[0,0,0,0];for(let s=0;s<4;s++){c[(s+k)%4]=cel(u.c[s]);q[(s+k)%4]=cel(u.w[s])}return {k,w:k%2?h:w,h:k%2?w:h,c,q,hug:u.hug<0?-1:(u.hug+k)%4}});
   if(u.hug<0&&u.type!=='seats')u.R=u.R.slice(0,2);
   u.val=(u.lift?3*(1+G.lyft)*Math.max(1,Math.sqrt(u.lift)):u.cat==='möbler'?1:2);u.size=w*h});
@@ -3896,10 +4045,12 @@ async function mobSolve(g,units,G,m,seed,ms,tick){
     if(u.wall){if(hug<.99||mobSum(g,Swin,x,y,x+o.w,y+o.h))return null}
     const cx=x+o.w/2,cy=y+o.h/2,dw=g.dw[Math.min(ny-1,cy|0)*nx+Math.min(nx-1,cx|0)];
     let v=hug*(1+G.vagg*.8)-dw/diag*(1.5+G.vagg*1.5+G.yta*1.5);
+    if(u.tall&&G.sikt)v-=dw/diag*2.5*G.sikt;
+    const z=S.tz;if(z){if(u.type==='compPlat')v-=Math.min(1,hyp(cx-z.fx,cy-z.fy)*res/500)*1.5*G.tavl;else if(x<z.x+z.w&&x+o.w>z.x&&y<z.y+z.h&&y+o.h>z.y)v-=Math.min(4,.3+u.tc*.5)*G.tavl*.6;else if(x<z.s[2]&&x+o.w>z.s[0]&&y<z.s[3]&&y+o.h>z.s[1])v-=Math.min(2,u.tc*.25)*G.tavl*.5}
     if(cat.length)v-=hyp(cx-ccx,cy-ccy)/diag*(.8+G.zon*1.6);
     for(const [,p] of same){const e=p.o.k%2===o.k%2;if(e&&(p.x===x||p.y===y)){v+=.55;break}}
     if(tgt.length){let d=1e9;for(const [,p] of tgt)d=Math.min(d,hyp(Math.max(0,p.x-x-o.w,x-p.x-p.o.w),Math.max(0,p.y-y-o.h,y-p.y-p.o.h)));v-=Math.min(1,d*res/600)*(1.5+G.nara*2)}
-    let dd=1e9;for(const q of dc)dd=Math.min(dd,hyp(q[0]-cx,q[1]-cy));if(dc.length)v+=Math.min(1,dd*res/400)*(.15+G.gang*.25);
+    let dd=1e9;for(const q of dc)dd=Math.min(dd,hyp(q[0]-cx,q[1]-cy));if(dc.length)v+=Math.min(1,dd*res/400)*(.15+G.gang*(u.plat?.4:.25));
     return v+rnd()*noise};
    let best=null;const sx=nx*ny>25000?3:2;
    for(const o of u.R)for(let y=rnd()*sx|0;y<=ny-o.h;y+=sx)for(let x=rnd()*sx|0;x<=nx-o.w;x+=sx){const v=sc(o,x,y);if(v!=null&&(!best||v>best.v))best={o,x,y,v}}
@@ -3925,9 +4076,10 @@ async function mobSolve(g,units,G,m,seed,ms,tick){
  const totV=units.reduce((s,u)=>s+u.val,0)||1,wide=gw+cel(50);
  function evalS(S){
   const occ=new Uint8Array(N);for(let k=0;k<N;k++)occ[k]=fixed(k)||g.fclr[k]||g.nob[k]?1:0;
-  let rad=0,rn=0,val=0,n=0,lift=0,hug=0,hn=0,nar=0,nn=0;const byC={};
+  let tw=0,tn=0,rad=0,rn=0,val=0,n=0,lift=0,hug=0,hn=0,nar=0,nn=0;const byC={};
   for(const u of units){const p=S.pos[u.i];if(!p)continue;n++;val+=u.val;lift+=u.lift;const o=p.o;
    for(let j=Math.max(0,p.y-o.c[0]);j<Math.min(ny,p.y+o.h+o.c[2]);j++)for(let i=Math.max(0,p.x-o.c[3]);i<Math.min(nx,p.x+o.w+o.c[1]);i++)occ[j*nx+i]=1;
+   if(u.tall){tn++;if(Math.min(p.x?g.dw[(p.y+(o.h>>1))*nx+p.x]:0,g.dw[(p.y+(o.h>>1))*nx+p.x+o.w-1],g.dw[p.y*nx+p.x+(o.w>>1)],g.dw[(p.y+o.h-1)*nx+p.x+(o.w>>1)])*res<=70)tw++}
    (byC[u.cat]=byC[u.cat]||[]).push([p.x+o.w/2,p.y+o.h/2]);
    if(o.hug>=0){hn++;const s=o.hug;if((s===0?mobSum(g,Swall,p.x,p.y-1,p.x+o.w,p.y,1)/o.w:s===2?mobSum(g,Swall,p.x,p.y+o.h,p.x+o.w,p.y+o.h+1,1)/o.w:s===1?mobSum(g,Swall,p.x+o.w,p.y,p.x+o.w+1,p.y+o.h,1)/o.h:mobSum(g,Swall,p.x-1,p.y,p.x,p.y+o.h,1)/o.h)>.6)hug++}
    if(!u.comp){let any=0,al=0;for(const v of units){const q=S.pos[v.i];if(!q||v===u||v.type!==u.type)continue;any=1;if(q.o.k%2===o.k%2&&(q.x===p.x||q.y===p.y)){al=1;break}}if(any){rn++;rad+=al}}
@@ -3935,18 +4087,22 @@ async function mobSolve(g,units,G,m,seed,ms,tick){
   let zs=0,zn=0;for(const c in byC){const L=byC[c];if(L.length<2)continue;const mx2=L.reduce((s,q)=>s+q[0],0)/L.length,my2=L.reduce((s,q)=>s+q[1],0)/L.length;for(const q of L){zs+=Math.min(1,hyp(q[0]-mx2,q[1]-my2)/(diag*.4));zn++}}
   const re=reach(S,gw),rw=G.gang?reach(S,wide):null,fr=mobMaxRect(g,k=>!occ[k],Math.ceil(200/res)),area=fr.a*res*res/1e4;
   const M={n,val:val/totV,lift,area,rect:fr,reach:n?re.ok.size/n:1,unreach:units.filter(u=>S.pos[u.i]&&!re.ok.has(u.i)),doors:re.doors,doorOk:re.doorOk,wide:rw&&n?rw.ok.size/n:null,zon:zn?1-zs/zn:1,vagg:hn?hug/hn:1,nara:nn?nar/nn:1,rad:rn?rad/rn:1};
+  M.sikt=tn?tw/tn:1;
+  if(TC)M.tv=TC.L.length?tvBest(g,TC,units.filter(u=>S.pos[u.i]).map(u=>{const p=S.pos[u.i];return {x0:p.x,y0:p.y,x1:p.x+p.o.w,y1:p.y+p.o.h,c:u.tc,lift:u.lift,plat:u.plat,flak:u.type==='compPlat'?1:0,u}}),m):null;
   const miss=m.miss==='goals'?400:60;
-  M.score=1000*M.val-2500*(1-M.reach)-(M.doors?0:300)
-   +G.yta*22*Math.min(1,area/(m.tYta||g.net*.5))+G.gang*12*(M.wide??0)+G.zon*18*M.zon+G.vagg*12*M.vagg+G.nara*20*M.nara+16*M.rad
+  M.score=(m.miss==='goals'?1000:2000)*M.val-7000*(1-M.reach)-(M.doors?0:300)
+   +G.yta*22*Math.min(1,area/(m.tYta||g.net*.5))+G.gang*12*(M.wide??0)+G.zon*18*M.zon+G.vagg*12*M.vagg+G.nara*20*M.nara+G.sikt*12*M.sikt+16*M.rad+(M.tv?G.tavl*32*(1-Math.min(1,M.tv.v/16)):0)
    -(m.tYta&&area<m.tYta-.05?miss*(1-area/m.tYta)+miss*.3:0)-(m.tLyft&&lift<m.tLyft?120*(1-lift/m.tLyft)+20:0);
   return M}
  // reserverad fri yta
+ const TC=G.tavl>0?tvCands(g,m):null;if(TC)units.forEach(u=>u.tc=tvUnitCost(u,m));
+ const tvRnd=()=>{if(!TC?.L.length)return null;const n0=TC.L.findIndex(c=>c.lv),k=n0<0?TC.L.length:n0;return TC.L[(k&&rnd()<.85?rnd()*k:rnd()*TC.L.length)|0]};
  const wantRez=G.yta>0||tA>0;
  const rezTry=(A)=>{for(let t=0;t<60;t++){const a=[1,1.4,.71,1.9,.53][rnd()*5|0],w=Math.round(Math.sqrt(A*a)),h=Math.ceil(A/Math.max(1,w));if(w>nx||h>ny||w<1||h<1)continue;const e=rnd(),x=e<.35?0:e<.7?nx-w:rnd()*(nx-w+1)|0,f=rnd(),y=f<.35?0:f<.7?ny-h:rnd()*(ny-h+1)|0;if(!mobSum(g,Sfix,x,y,x+w,y+h))return {x,y,w,h}}return null};
  const Sfix=mobInt(g,k=>fixed(k)||g.nob[k]||g.fclr[k]);
  const hard=m.miss==='goals'&&tA>0,lo=hard?tA*1.02:Math.min(tA||1e9,g.net*.08*1e4/res/res);
  let rA=Math.max(tA*1.02,G.yta*g.net*.09*1e4/res/res);
- const mk=()=>({pos:units.map(()=>null),rez:wantRez?rezTry(rA)||rezTry(lo):null});
+ const mk=()=>({tz:tvRnd(),pos:units.map(()=>null),rez:wantRez?rezTry(rA)||rezTry(lo):null});
  const t0=performance.now();let bS=null,bM=null,cS=null,cM=null,it=0,last=t0;
  const starts=Math.max(3,Math.min(8,Math.round(200/Math.max(10,units.length))));
  while(true){
@@ -3955,11 +4111,12 @@ async function mobSolve(g,units,G,m,seed,ms,tick){
   let S;
   if(it<starts)S=fill(mk(),order());
   else{
-   S={pos:cS.pos.slice(),rez:cS.rez};const un=units.filter(u=>!S.pos[u.i]),q=rnd();let out=new Set(un);
+   S={pos:cS.pos.slice(),rez:cS.rez,tz:cM.tv?.c||cS.tz};const un=units.filter(u=>!S.pos[u.i]),q=rnd();let out=new Set(un);
    if(wantRez&&q<.3){if(un.length&&!hard)rA=Math.max(lo,(S.rez?S.rez.w*S.rez.h:rA)*(.6+rnd()*.3));else if(!un.length)rA=(S.rez?S.rez.w*S.rez.h:rA)*(1+rnd()*.25);
     const z=rezTry(Math.max(lo,rA));if(z)S.rez=z;else if(!hard&&!tA)S.rez=null;
     if(S.rez)for(const u of units){const p=S.pos[u.i];if(p&&p.x<S.rez.x+S.rez.w&&p.x+p.o.w>S.rez.x&&p.y<S.rez.y+S.rez.h&&p.y+p.o.h>S.rez.y)out.add(u)}}
    const pl=units.filter(u=>S.pos[u.i]);
+   if(TC&&rnd()<.3){if(rnd()<.35)S.tz=tvRnd();const z=S.tz;if(z)for(const u of pl){const p=S.pos[u.i];if(p&&u.tc>.9&&p.x<z.x+z.w&&p.x+p.o.w>z.x&&p.y<z.y+z.h&&p.y+p.o.h>z.y)out.add(u);if(p&&u.type==='compPlat')out.add(u)}}
    if(cM.unreach.length&&rnd()<.6)cM.unreach.forEach(u=>out.add(u));
    if(pl.length){const c=S.pos[pl[rnd()*pl.length|0].i],k=1+(rnd()*Math.max(2,pl.length*.35)|0);pl.slice().sort((a,b)=>hyp(S.pos[a.i].x-c.x,S.pos[a.i].y-c.y)-hyp(S.pos[b.i].x-c.x,S.pos[b.i].y-c.y)).slice(0,k).forEach(u=>out.add(u))}
    out.forEach(u=>S.pos[u.i]=null);fill(S,order().filter(u=>out.has(u)))}
@@ -3968,7 +4125,7 @@ async function mobSolve(g,units,G,m,seed,ms,tick){
   if(!cM||M.score>=cM.score-(1-fr)*12*rnd()){cS=S;cM=M}
  }
  // det som inte går att nå räknas som att det inte fick plats
- for(let k=0;k<5&&bM.unreach.length;k++){bS={pos:bS.pos.slice(),rez:bS.rez};bM.unreach.forEach(u=>bS.pos[u.i]=null);bM=evalS(bS)}
+ for(let k=0;k<5&&bM.unreach.length;k++){bS={pos:bS.pos.slice(),rez:bS.rez,tz:bS.tz};bM.unreach.forEach(u=>bS.pos[u.i]=null);bM=evalS(bS)}
  bM.it=it;return {S:bS,M:bM,evalS,extra:S=>{ // mått till regelkontrollen
   const solid=new Uint8Array(N);for(let k=0;k<N;k++)solid[k]=fixed(k)?1:0;
   for(const u of units){const p=S.pos[u.i];if(p)for(let j=p.y;j<p.y+p.o.h;j++)for(let i=p.x;i<p.x+p.o.w;i++)solid[j*nx+i]=1}
@@ -3996,6 +4153,7 @@ const MOB_VAR=[
  ['B','Mest fri yta',G=>({...G,yta:3,vagg:Math.max(2,G.vagg)})],
  ['C','Bäst flöde',G=>({...G,gang:3,zon:Math.max(2,G.zon),yta:Math.min(1,G.yta)})]];
 async function mobRun(){
+ if(plan().lm?.tv?.made){toast('Det här är ett tävlingsläge. Möblera om från träningsläget i stället.');return}
  const src=plan(),r=mobRoom(src);if(st.mobBusy)return;if(!r){toast('Rita ett rum först, eller skapa en tom lokal');return}
  const m=mob(src);m.room=r.id;const have=mobMovers(src,r).length+m.equip.reduce((s,e)=>s+e.n,0);
  if(!have){toast('Lägg till utrustning i listan först');return}
@@ -4038,6 +4196,8 @@ function mobApply(p,r,g,U,out,mv){
  try{for(const u of U)if(u.wall&&out.S.pos[u.i]){const o=u.main;wallMount(o,o.x,o.y)}
   numberWarm(p.items.filter(i=>i.type==='warmPlat'));syncCables()}finally{doc.cur=keep;if(k<0)doc.plans.splice(doc.plans.indexOf(p),1)}
 }
+function tvRep(g,M,m){if(!m.goals.tavl)return null;const b=M.tv;if(!b)return {ok:0};const c=b.c,L=TV_LV[c.lv],by=[0,0,0];b.mv.forEach(q=>by[q.c<=1?0:q.c<=3?1:2]++);
+ const P=(x,y)=>g.toW([g.X0+x*g.res,g.Y0+y*g.res]);return {ok:1,lv:c.lv,n:b.mv.length,by,warm:b.warm,need:b.need,size:[L.w,L.back+L.front],q:[P(c.x,c.y),P(c.x+c.w,c.y),P(c.x+c.w,c.y+c.h),P(c.x,c.y+c.h)]}}
 function mobReport(g,U,out,m,r){
  const M=out.M,S=out.S,plat=U.filter(u=>u.plat&&S.pos[u.i]),box=u=>{const p=S.pos[u.i];return [p.x*g.res,p.y*g.res,(p.x+p.o.w)*g.res,(p.y+p.o.h)*g.res]};
  let pd=1e9;for(let i=0;i<plat.length;i++)for(let j=i+1;j<plat.length;j++){const a=box(plat[i]),b=box(plat[j]);pd=Math.min(pd,hyp(Math.max(0,b[0]-a[2],a[0]-b[2]),Math.max(0,b[1]-a[3],a[1]-b[3])))}
@@ -4064,10 +4224,14 @@ function mobReport(g,U,out,m,r){
  if(U.some(u=>S.pos[u.i]&&u.type==='treadmill'))add(true,'bor','Löpband: 2 m fritt bakom, 0,5 m på sidorna','Hålls fritt från annan utrustning och väggar','lop');
  if(U.some(u=>S.pos[u.i]&&u.type==='rig'))add(ceil>=350,'bor','Rigg: takhöjd minst 3,5 m',`Rummet är inställt på ${cm(ceil)}`,'ff');
  if(nr)add(g.net/nr>=5,'bor','Cirka 5 m² golv per redskap',`${fmt(g.net/nr,1)} m²`,'se');
+ const tv=tvRep(g,M,m);if(tv){
+  add(tv.ok&&!tv.lv,tv.ok?'bor':'ska','Plats för en tävlingsyta med flak och domare',tv.ok?`${fmt(tv.size[0]/100,1)} × ${fmt(tv.size[1]/100,1)} m.${tv.lv?' Domarna sitter då 3 m från flaket i stället för 4.':''} ${tv.n?`${tv.n} saker flyttas: ${[['lätta',0],['för två personer',1],['tunga',2]].filter(q=>tv.by[q[1]]).map(q=>tv.by[q[1]]+' '+q[0]).join(', ')}.`:'Inget behöver flyttas.'}`:'Ingen yta på 7 × 8,4 m finns utanför dörrarnas fria yta och fast utrustning','stf');
+  if(tv.ok)add(tv.warm>=tv.need,'bor',`Uppvärmningsplatser kvar vid tävling, för ${m.tv.lift} lyftare per grupp`,`${tv.warm} av ${tv.need}`,'za')}
+ if(plat.length>1)add(pd>=99.5,'bor','1 m mellan plattformar (riktlinje i Storbritannien)',`Minst ${fmt(pd)} cm. Ändra under Regler om ni vill ha mer.`,'bwl');
  const missN={};miss.forEach(u=>u.parts.forEach(x=>{const n=TYPES[x.o.type].n;missN[n]=(missN[n]||0)+1}));
  return {n:U.reduce((s,u)=>s+(S.pos[u.i]?u.parts.length:0),0),tot:U.reduce((s,u)=>s+u.parts.length,0),miss:missN,lift:M.lift+g.stay.filter(mobInRoom(r,[r])).reduce((s,o)=>s+mobLift(o),0),area:M.area,rect:M.rect.a?[M.rect.w*g.res,M.rect.h*g.res]:null,
   rectW:M.rect.a?[[0,0],[1,0],[1,1],[0,1]].map(q=>g.toW([g.X0+(M.rect.x+q[0]*M.rect.w)*g.res,g.Y0+(M.rect.y+q[1]*M.rect.h)*g.res])):null,
-  wide:M.wide,zon:M.zon,vagg:M.vagg,nara:M.nara,rules,tYta:m.tYta,tLyft:m.tLyft,net:g.net,it:M.it};
+  wide:M.wide,zon:M.zon,vagg:M.vagg,nara:M.nara,sikt:M.sikt,tv,rules,tYta:m.tYta,tLyft:m.tLyft,net:g.net,it:M.it};
 }
 
 /* ---------- tom plan ---------- */
@@ -4097,8 +4261,10 @@ function mobEqName(e){return e.label||e.type==='machine'&&e.props?.name||e.type=
 function mobPanel(){
  const m=mob(),R0=mobRooms(),r=mobRoom(),mv=r?mobMovers(plan(),r):[],nE=m.equip.reduce((s,e)=>s+e.n,0),res=m.res,b=st.mobBusy;
  let h='';
+ if(m.tv.made&&!b)return tvHtml();
  if(b)return `<div class="sec"><b style="font-size:13px">Möblerar …</b><div class="mobbar"><i id="mobBar" style="width:${Math.round((st.mobP||0)*100)}%"></i></div><div class="muted">Provar olika lägen och jämför dem mot målen.</div><div class="brow"><button class="b2" data-mob="stop">Avbryt</button></div></div>`;
  if(res)h+=mobResHtml(res);
+ if(res||mv.length>1)h+=`<div class="sec"><button class="b2 ${res?.tv?.ok?'pri':''}" style="width:100%" data-mob="tavl">Visa som tävlingsläge</button><div class="muted" style="margin-top:5px">Ny flik med flak, domare, bord, publik och uppvärmning, och en lista över vad som flyttas.</div></div>`;
  h+=`<div class="sec"><b class="mobh">1. Lokal</b>`+(R0.length?`<div class="row"><span class="lbl">Rum</span><select class="in" data-mobf="room">${R0.map(q=>`<option value="${q.id}" ${q===r?'selected':''}>${esc(q.name)} · ${fmt(polyArea(q.pts)/1e4)} m²</option>`).join('')}</select></div>`:`<div class="note">Planen har inget rum än. Skapa en tom lokal här, eller rita med verktyget Yta.</div>`)+
   `<div class="brow"><button class="b2" data-mob="new">Ny tom lokal…</button>${mv.length?'<button class="b2" data-mob="clear">Tom kopia av den här</button>':''}</div></div>`;
  h+=`<div class="sec"><b class="mobh">2. Utrustning som finns</b>`+
@@ -4110,12 +4276,14 @@ function mobPanel(){
  const pre=Object.entries(MOB_PRE).find(([,p])=>MOB_GOALS.every(([k])=>p[1][k]===m.goals[k]))?.[0];
  h+=`<div class="sec"><b class="mobh">3. Mål med möbleringen</b><div class="brow" style="margin:4px 0 8px">${Object.entries(MOB_PRE).map(([k,p])=>`<button class="b2 ${pre===k?'on':''}" data-mobpre="${k}">${p[0]}</button>`).join('')}</div>`+
   MOB_GOALS.map(([k,n,t])=>`<div class="mobg"><div>${n}<small>${t}</small></div><div class="seg">${['Av','Låg','Med','Hög'].map((l,i)=>`<button class="${m.goals[k]===i?'on':''}" data-mobg="${k}" data-v="${i}">${l}</button>`).join('')}</div></div>`).join('')+
+  (m.goals.tavl?`<div class="mobin" style="margin-top:10px"><b>Serietävling</b></div><div class="row"><span class="lbl mobl">Lyftare per grupp</span><input class="in" type="number" min="1" max="30" data-mobtv="lift" value="${m.tv.lift}"><span class="unit">st</span></div><div class="row"><span class="lbl mobl">Publik, sittplatser</span><input class="in" type="number" min="0" max="200" data-mobtv="pub" value="${m.tv.pub}"><span class="unit">st</span></div><div class="row"><span class="lbl" style="width:auto;flex:1">Plattformarna är fastbyggda</span><span class="tog ${m.tv.platFix?'on':''}" data-mob="pfix"></span></div>`:'')+
   `<div class="row"><span class="lbl mobl">Minst fri yta</span><input class="in" type="number" min="0" data-mobt="tYta" value="${m.tYta||''}" placeholder="inget krav"><span class="unit">m²</span></div>
   <div class="row"><span class="lbl mobl">Minst lyftplatser</span><input class="in" type="number" min="0" data-mobt="tLyft" value="${m.tLyft||''}" placeholder="inget krav"><span class="unit">st</span></div>
   <div class="muted" style="margin-top:8px">Om fri yta och utrustning inte går ihop:</div><div class="seg" style="margin-top:4px"><button class="${m.miss==='equip'?'on':''}" data-mobmiss="equip">Få in utrustningen</button><button class="${m.miss==='goals'?'on':''}" data-mobmiss="goals">Håll fri yta</button></div></div>`;
  h+=`<div class="sec"><b class="mobh">4. Regler</b>${[['gang','Gångbredd',70,300],['dorr','Fritt vid dörrar',0,400],['plat','Mellan plattformar',0,300],['mask','Mellan maskiner och ställ',30,300],['flak','Runt tävlingsflak',0,400]].map(([k,n,a,z])=>`<div class="row"><span class="lbl mobl">${n}</span><input class="in" type="number" min="${a}" max="${z}" data-mobr="${k}" value="${m.rules[k]}"><span class="unit">cm</span></div>`).join('')}
   <div class="row"><span class="lbl mobl">Personer samtidigt</span><input class="in" type="number" min="0" data-mobt="pers" value="${m.pers||''}" placeholder="högst 150"><span class="unit">st</span></div>
   <details class="mobsrc" ${st.mobSrc?'open':''}><summary>Källor till reglerna</summary>${Object.values(MOB_SRC).map(([t,n,u,x])=>`<p><b>${t}</b> · ${u?`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`:esc(n)}<br>${esc(x)}</p>`).join('')}</details>
+  <details class="mobsrc" ${st.mobTip?'open':''} data-tip="1"><summary>Tips från andra länder</summary>${MOB_TIPS.map(([l,t,n,u])=>`<p><b>${l}</b> · ${esc(t)}<br><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></p>`).join('')}</details>
   <div class="note">Verktyget är ett planeringsstöd. Boverkets krav gäller i första hand när man bygger nytt eller ändrar. Kontrollera alltid mot lokalens utrymningsplan, hyresvärden och tillverkarnas anvisningar. Fria ytor runt övrig utrustning är egna planeringsvärden.</div>${JSON.stringify(m.rules)!==JSON.stringify(MOB_RULES)?'<div class="brow"><button class="b2" data-mob="rules0">Återställ reglerna</button></div>':''}</div>`;
  h+=`<div class="mobgo"><button class="b2 pri" data-mob="run">${mv.length?'Optimera möblering':'Möblera lokalen'}</button></div>`;
  return h;
@@ -4123,18 +4291,18 @@ function mobPanel(){
 function mobResHtml(q){
  const sib=doc.plans.map((p,i)=>[p,i]).filter(([p])=>p.lm?.res&&p.lm.from===plan().lm.from),ch=mobSig(plan())!==plan().lm.sig,mk={ok:['✓','st-ok'],bad:['✕','st-bad'],mid:['!','st-mid'],info:['i','muted']};
  const cell=(p,f)=>`<td class="r">${f(p.lm.res)}</td>`,pc=v=>v==null?'–':Math.round(v*100)+' %';
- const rows=[['Placerat',x=>`${x.n}/${x.tot}`],['Lyftplatser',x=>x.lift+(x.tLyft?(x.lift>=x.tLyft?' ✓':' ✕'):'')],['Största fria yta',x=>fmt(x.area)+' m²'+(x.tYta?(x.area>=x.tYta-.05?' ✓':' ✕'):'')],['Når med bredare gång',x=>pc(x.wide)],['Samlat i zoner',x=>pc(x.zon)],['Mot vägg',x=>pc(x.vagg)],['Regler',x=>{const n=x.rules.filter(r=>r.s==='bad').length;return n?`${n} fel`:'✓'}]];
+ const rows=[['Placerat',x=>`${x.n}/${x.tot}`],['Lyftplatser',x=>x.lift+(x.tLyft?(x.lift>=x.tLyft?' ✓':' ✕'):'')],['Största fria yta',x=>fmt(x.area)+' m²'+(x.tYta?(x.area>=x.tYta-.05?' ✓':' ✕'):'')],['Når med bredare gång',x=>pc(x.wide)],['Samlat i zoner',x=>pc(x.zon)],['Mot vägg',x=>pc(x.vagg)],...(q.tv?[['Flyttas från tävlingsytan',x=>x.tv?.ok?x.tv.n+' st'+(x.tv.by[2]?`, ${x.tv.by[2]} tunga`:''):'ryms ej']]:[]),['Regler',x=>{const n=x.rules.filter(r=>r.s==='bad').length;return n?`${n} fel`:'✓'}]];
  return `<div class="sec"><b style="font-size:13px">Resultat · ${esc(plan().name)}</b>${ch?'<div class="note" style="background:#fffbeb">Du har ändrat planen efter möbleringen. Siffrorna gäller det ursprungliga förslaget.</div>':''}
  <table class="t mobcmp"><tr><td></td>${sib.map(([p,i])=>`<td class="r"><button class="b2 ${i===doc.cur?'on':''}" data-mobgo="${i}">${esc(p.name.split(' · ')[0].slice(0,8))}</button></td>`).join('')}</tr>${rows.map(([n,f])=>`<tr><td>${n}</td>${sib.map(([p])=>cell(p,f)).join('')}</tr>`).join('')}</table>
  ${Object.keys(q.miss).length?`<div class="note" style="background:#fef2f2;color:#991b1b">Fick inte plats: ${Object.entries(q.miss).map(([n,v])=>`${v} × ${esc(n)}`).join(', ')}. De ligger kvar i listan nedan. Prova smalare gång eller ett lägre krav på fri yta.</div>`:''}
  ${q.rect?`<div class="row"><span class="lbl" style="width:auto;flex:1">Visa största fria ytan (${fmt(q.rect[0]/100,1)} × ${fmt(q.rect[1]/100,1)} m)</span><span class="tog ${st.mobRect!==false?'on':''}" data-mob="rect"></span></div>`:''}
  <div style="margin-top:6px">${q.rules.map(r=>`<div class="mobru"><span class="${mk[r.s][1]}">${mk[r.s][0]}</span><div>${esc(r.t)}<small>${esc(r.v)}${r.src?` · ${MOB_SRC[r.src][0]}: ${MOB_SRC[r.src][2]?`<a href="${MOB_SRC[r.src][2]}" target="_blank" rel="noopener">${esc(MOB_SRC[r.src][1])}</a>`:esc(MOB_SRC[r.src][1])}`:''}</small></div></div>`).join('')}</div></div>`;
 }
-function mobOverlay(px){const q=plan().lm?.res;if(!q?.rectW||st.mobRect===false||st.rtab!=='mob'||mobSig(plan())!==plan().lm.sig)return'';const c=centroid(q.rectW);return `<g pointer-events="none"><polygon points="${q.rectW.map(p=>p.join(',')).join(' ')}" fill="#22c55e" fill-opacity=".13" stroke="#16a34a" stroke-width="${2*px}" stroke-dasharray="${8*px} ${5*px}"/>${T(c[0],c[1],`Fri yta ${fmt(q.area)} m²`,{fs:Math.max(26,12*px),fw:700,fill:'#15803d'})}</g>`}
+function mobOverlay(px){const q=plan().lm?.res;if(!q?.rectW||st.mobRect===false||st.rtab!=='mob'||mobSig(plan())!==plan().lm.sig)return'';const c=centroid(q.rectW),z=q.tv?.q,tz=z?`<polygon points="${z.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ea580c" stroke-width="${2.5*px}" stroke-dasharray="${12*px} ${6*px}"/>${T((z[0][0]+z[1][0])/2,(z[0][1]+z[1][1])/2+Math.max(30,14*px),'Tävlingsyta vid serietävling',{fs:Math.max(24,11*px),fw:700,fill:'#c2410c'})}`:'';return `<g pointer-events="none">${tz}<polygon points="${q.rectW.map(p=>p.join(',')).join(' ')}" fill="#22c55e" fill-opacity=".13" stroke="#16a34a" stroke-width="${2*px}" stroke-dasharray="${8*px} ${5*px}"/>${T(c[0],c[1],`Fri yta ${fmt(q.area)} m²`,{fs:Math.max(26,12*px),fw:700,fill:'#15803d'})}</g>`}
 $('#rbody').addEventListener('click',e=>{
  const t=e.target,q=s=>t.closest(s),m=mob();let x;
  if(x=q('[data-mob]')){const a=x.dataset.mob;
-  if(a==='run')mobRun();if(a==='stop')st.mobStop=true;if(a==='new')mobNewDialog();if(a==='clear')mobClear();
+  if(a==='run')mobRun();if(a==='stop')st.mobStop=true;if(a==='new')mobNewDialog();if(a==='clear')mobClear();if(a==='tavl')tvMake();if(a==='pfix'){m.tv.platFix=!m.tv.platFix;commit();renderRight()}
   if(a==='fixed'){m.keepFixed=!m.keepFixed;commit();renderRight()}if(a==='rules0'){m.rules={...MOB_RULES};commit();renderRight()}if(a==='rect'){st.mobRect=st.mobRect===false;renderRight();renderCanvas()}return}
  if(x=q('[data-mobn]')){const i=m.equip.findIndex(e=>e.id===x.dataset.mobn),o=m.equip[i];if(!o)return;o.n=Math.min(99,o.n+ +x.dataset.d);if(o.n<1)m.equip.splice(i,1);commit();renderRight();return}
  if(x=q('[data-mobpre]')){m.goals={...MOB_PRE[x.dataset.mobpre][1]};commit();renderRight();return}
@@ -4142,13 +4310,13 @@ $('#rbody').addEventListener('click',e=>{
  if(x=q('[data-mobmiss]')){m.miss=x.dataset.mobmiss;commit();renderRight();return}
  if(x=q('[data-mobgo]')){doc.cur=+x.dataset.mobgo;st.sel.clear();renderAll();commit()}
 });
-$('#rbody').addEventListener('toggle',e=>{if(e.target.classList?.contains('mobsrc'))st.mobSrc=e.target.open},true);
+$('#rbody').addEventListener('toggle',e=>{if(e.target.classList?.contains('mobsrc'))st[e.target.dataset.tip?'mobTip':'mobSrc']=e.target.open},true);
 $('#rbody').addEventListener('change',e=>{
  const d=e.target.dataset||{},v=e.target.value,m=mob(),eq=id=>m.equip.find(q=>q.id===id),num=(a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
  if(d.mobf==='room'){m.room=v}else if(d.mobf==='add'){if(v)mobAdd(v);return}
  else if(d.mobq){const o=eq(d.mobq);if(!o)return;o.n=num(0,99);if(!o.n)m.equip.splice(m.equip.indexOf(o),1)}
  else if(d.mobw)eq(d.mobw).w=num(5,3000);else if(d.mobh)eq(d.mobh).h=num(5,3000);else if(d.mobnm)eq(d.mobnm).props.name=v||'Maskin';
- else if(d.mobt)m[d.mobt]=num(0,5000);else if(d.mobr)m.rules[d.mobr]=num(+e.target.min,+e.target.max);else return;
+ else if(d.mobt)m[d.mobt]=num(0,5000);else if(d.mobtv)m.tv[d.mobtv]=num(+e.target.min,+e.target.max);else if(d.mobr)m.rules[d.mobr]=num(+e.target.min,+e.target.max);else return;
  commit();renderRight()});
 
 /* ---------- mobil: paneler som lägen, nyp för att zooma ---------- */

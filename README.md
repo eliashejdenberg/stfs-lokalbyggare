@@ -238,3 +238,7 @@ Kortkommandon finns under **Arkiv → Kortkommandon & hjälp**.
 Varje förslag kontrolleras mot regler. Krav, riktlinjer och egna värden är märkta, och källorna med länkar finns under *Regler → Källor till reglerna*. Måtten går att ändra. Utrymmet runt utrustning som saknar källa är egna planeringsvärden. Verktyget ersätter inte lokalens utrymningsplan eller tillverkarnas anvisningar.
 
 Sökningen är slumpstyrd. Tryck igen för nya förslag. Den ger bra förslag, men inte garanterat det bästa möjliga.
+
+**Kunna genomföra en tävling:** målet håller en yta för flak och domare fri från tunga saker. *Visa som tävlingsläge* skapar en ny flik med flak, domare, bord, publik och uppvärmning, och en lista över vad som flyttas. Ange lyftare per grupp, antal i publiken och om plattformarna är fastbyggda. Måtten följer STF:s tävlingsbestämmelser 2026 där de finns. I trånga rum sitter domarna 3 m från flaket i stället för 4. Hur tungt något är att flytta är en egen uppskattning.
+
+Tips från andra länder ligger under *Regler → Tips från andra länder*.
