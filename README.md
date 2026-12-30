@@ -109,7 +109,7 @@ Symbolerna finns under **Träningshall** i biblioteket.
   - Varje stångplats har en träskiva i mitten, precis som de fristående plattformarna.
   - Antalet lyftare och den yta som blir över (grå) står på podiet.
   - I egenskaperna ser du hur mycket längre eller bredare ytan måste vara för att rymma en stång till.
-- **Utrustning:** squatrack, powerrack, styrkelyft-comborack (bänk mellan ställningarna), rigg (dra ut), fristående bänk, maskin (eget namn och mått), GHD, kettlebells och hantlar (dra ut), pinnar.
+- **Utrustning:** squatrack, powerrack, styrkelyft-comborack (bänk mellan ställningarna), viktträd (54,5 × 57 cm, 133 cm högt, max 350 kg), rigg (dra ut), fristående bänk, maskin (eget namn och mått), GHD, kettlebells och hantlar (dra ut), pinnar.
 - **Soffa:** dra ut för fler platser (60 cm per plats).
 - Allt räknas i packlistan under *Träningshall*, även antalet lyftplatser och sittplatser.
 - Skivstängerna i ställ, rack och podielängder har samma 3D-modell som den vanliga skivstången.
